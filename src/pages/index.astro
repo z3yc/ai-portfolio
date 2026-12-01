@@ -1,0 +1,335 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { profile } from "../data/profile";
+import { projects, moreProjects } from "../data/projects";
+
+const scenes = [
+  { id: "intro", label: "个人定位", short: "INTRO" },
+  { id: "work", label: "项目作品", short: "WORK" },
+  { id: "more-work", label: "更多项目", short: "MORE WORK" },
+  { id: "experience", label: "经历教育", short: "EXPERIENCE" },
+  { id: "toolkit", label: "技术栈", short: "TOOLKIT" },
+];
+const year = new Date().getFullYear();
+---
+
+<SiteLayout>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#intro" data-go="0" aria-label={`${profile.displayName}，回到个人介绍`}>
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-copy"><strong>{profile.displayName}</strong><small>AI QUALITY · APPLICATIONS</small></span>
+      </a>
+      <nav class="main-nav" aria-label="场景导航">
+        {scenes.map((scene, index) => (
+          <button type="button" data-go={index} aria-current={index === 0 ? "page" : undefined}>{scene.label}</button>
+        ))}
+      </nav>
+      <a class="header-link" href={profile.github} target="_blank" rel="noreferrer">GITHUB <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="stage" id="stage" aria-label="作品集场景">
+      <section class="scene scene-intro is-active" data-scene="0" aria-labelledby="intro-title">
+        <div class="scene-inner intro-layout">
+          <div class="intro-copy">
+            <div class="eyebrow"><span class="eyebrow-mark"></span> AI TESTING <span class="slash">/</span> LLM APPLICATIONS</div>
+            <h1 id="intro-title" tabindex="-1">把模型能力，<br /><em>做成可靠体验。</em></h1>
+            <p class="intro-lede">{profile.intro}</p>
+            <div class="intro-actions">
+              <button class="button button-primary" type="button" data-go="1">查看代表项目 <span aria-hidden="true">→</span></button>
+              <a class="quiet-link" href={profile.github} target="_blank" rel="noreferrer">GitHub 主页 <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="metrics" aria-label="简历关键成果">
+              {profile.highlights.map((item) => (
+                <div class="metric"><strong>{item.value}</strong><span>{item.label}</span></div>
+              ))}
+            </div>
+            <div class="intro-note"><span aria-hidden="true">✳</span> 测试工程 × Agent / RAG 实践</div>
+          </div>
+
+          <aside class="intro-visual" aria-label="AI 质量工程概念图">
+            <div class="visual-kicker"><span>FIELD NOTES</span><span>01 — 05</span></div>
+            <div class="visual-orbit orbit-a"></div>
+            <div class="visual-orbit orbit-b"></div>
+            <div class="visual-center">
+              <span class="center-label">QUALITY ENGINEERING</span>
+              <strong>AI<span>·</span>Q</strong>
+              <span class="center-caption">TEST / TRACE / TRUST</span>
+            </div>
+            <div class="visual-node node-one"><span class="node-index">01</span><b>测试验证</b><small>TEST</small></div>
+            <div class="visual-node node-two"><span class="node-index">02</span><b>应用工程</b><small>BUILD</small></div>
+            <div class="visual-node node-three"><span class="node-index">03</span><b>质量闭环</b><small>IMPROVE</small></div>
+            <div class="visual-caption">让模型结果可检查，<br />让系统交付可追溯。</div>
+            <div class="visual-stamp" aria-hidden="true">TRUST<br />BY DESIGN</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="scene scene-work" data-scene="1" aria-labelledby="work-title" aria-hidden="true" inert>
+        <div class="scene-inner work-layout">
+          <div class="scene-heading">
+            <div>
+              <div class="eyebrow"><span class="scene-count">02</span> SELECTED WORK</div>
+              <h2 id="work-title" tabindex="-1">两个项目，<em>两种落地路径。</em></h2>
+            </div>
+            <p>从既有业务系统的安全接入，到带检索、记忆与工具调用的个人助理。</p>
+          </div>
+          <div class="project-grid">
+            {projects.map((project) => (
+              <article class="project-card">
+                <div class="project-head"><span>{project.number} <i>/</i> {project.category}</span><span class="project-type">{project.kind}</span></div>
+                <div class={`project-visual project-visual-${project.icon}`} aria-hidden="true">
+                  {project.icon === "terminal" ? (
+                    <div class="flow-business">
+                      <div class="flow-box"><small>READ</small><b>业务数据</b><span>只读访问</span></div>
+                      <span class="flow-arrow">→</span>
+                      <div class="flow-box flow-agent"><small>AGENT</small><b>Agent 服务</b><span>旁路接入</span></div>
+                      <span class="flow-arrow">→</span>
+                      <div class="flow-box"><small>WRITE</small><b>Java API</b><span>复用事务</span></div>
+                    </div>
+                  ) : (
+                    <div class="flow-assistant">
+                      <div class="assistant-query"><span>USER INPUT</span><b>问题 / 指令</b></div>
+                      <div class="assistant-path"><i></i><i></i><i></i></div>
+                      <div class="assistant-modules"><span>RAG 检索</span><span>工具调用</span><span>双层记忆</span></div>
+                      <div class="assistant-output"><span>ANSWER</span><b>引用溯源 · 人工确认</b></div>
+                    </div>
+                  )}
+                  <span class="visual-number">{project.number}</span>
+                </div>
+                <div class="project-body">
+                  <div class="project-copy"><h3>{project.title}</h3><p>{project.summary}</p></div>
+                  <div class="project-foot">
+                    <div class="tag-list">{project.tags.map((tag) => <span>{tag}</span>)}</div>
+                    <div class="project-links">
+                      {project.demoUrl && <a class="demo-link" href={project.demoUrl} target="_blank" rel="noreferrer">在线体验 ↗</a>}
+                      <a class="repo-link" href={project.href} target="_blank" rel="noreferrer">查看仓库 <span aria-hidden="true">↗</span></a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p class="source-note">项目介绍整理自公开仓库与简历；具体实现请以仓库内容为准。</p>
+        </div>
+      </section>
+
+      <section class="scene scene-more-work" data-scene="2" aria-labelledby="more-work-title" aria-hidden="true" inert>
+        <div class="scene-inner more-work-layout">
+          <div class="scene-heading">
+            <div>
+              <div class="eyebrow"><span class="scene-count">03</span> MORE FROM GITHUB</div>
+              <h2 id="more-work-title" tabindex="-1">继续探索，<em>更多工程实践。</em></h2>
+            </div>
+            <p>从站内 RAG 问答，到 AI 编辑工具与性能挑战，更多仓库案例可以直接查看代码。</p>
+          </div>
+          <div class="more-grid">
+            {moreProjects.map((project) => (
+              <article class="more-card">
+                <div class="more-card-top"><span>{project.number} / {project.category}</span><span>↗</span></div>
+                <div class="more-card-symbol" aria-hidden="true">{project.number === "03" ? "◉" : project.number === "04" ? "{ }" : "↗"}</div>
+                <h3>{project.title}</h3>
+                <p>{project.summary}</p>
+                <div class="more-tags">{project.tags.map((tag) => <span>{tag}</span>)}</div>
+                <div class="more-card-bottom"><span>{project.note}</span><a href={project.href} target="_blank" rel="noreferrer" aria-label={`在 GitHub 查看${project.title}`}>查看仓库 ↗</a></div>
+              </article>
+            ))}
+          </div>
+          <p class="source-note">以上为 GitHub 仓库中的项目和挑战；不将来源不明的部分表述为独立原创。</p>
+        </div>
+      </section>
+
+      <section class="scene scene-experience" data-scene="3" aria-labelledby="experience-title" aria-hidden="true" inert>
+        <div class="scene-inner experience-layout">
+          <div class="scene-heading">
+            <div>
+              <div class="eyebrow"><span class="scene-count">04</span> EXPERIENCE & EDUCATION</div>
+              <h2 id="experience-title" tabindex="-1">在真实交付里，<br /><em>积累质量经验。</em></h2>
+            </div>
+            <p>覆盖政务与企业级系统质量保障，也参与 Web 项目交付与企业客户实施。</p>
+          </div>
+          <div class="experience-content">
+            <div class="timeline" aria-label="工作经历">
+              {profile.experience.map((item, index) => (
+                <article class={`timeline-item ${index === 0 ? "timeline-current" : ""}`}>
+                  <div class="timeline-marker"><span>{String(index + 1).padStart(2, "0")}</span></div>
+                  <div class="timeline-date">{item.period}</div>
+                  <div class="timeline-copy">
+                    <div class="timeline-title"><h3>{item.company}</h3><span>{item.title}</span></div>
+                    <p>{item.summary}</p>
+                    {index === 0 && item.highlights.length > 0 && (
+                      <div class="impact-points">
+                        <span><b>70</b> 轮版本迭代</span>
+                        <span><b>5h → 3h</b> 回归耗时</span>
+                        <span><b>900+</b> 并发压测</span>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <aside class="education-card">
+              <div class="education-top"><span>EDUCATION</span><span>{profile.education.period}</span></div>
+              <div class="education-symbol" aria-hidden="true">学</div>
+              <h3>{profile.education.major}</h3>
+              <p>{profile.education.school} <span>·</span> {profile.education.degree}</p>
+              <div class="education-foot">本科 · 人工智能方向</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene scene-toolkit" data-scene="4" aria-labelledby="toolkit-title" aria-hidden="true" inert>
+        <div class="scene-inner toolkit-layout">
+          <div class="toolkit-intro">
+            <div class="eyebrow"><span class="scene-count">05</span> ENGINEERING TOOLKIT</div>
+            <h2 id="toolkit-title" tabindex="-1">让 AI 应用，<br /><em>进入工程闭环。</em></h2>
+            <p>从开发与数据检索，到自动化、性能验证和持续集成，技能围绕可交付的 AI 应用展开。</p>
+            <a class="quiet-link" href={profile.github} target="_blank" rel="noreferrer">继续看代码与项目 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="toolkit-board">
+            <article class="tool-group">
+              <div class="tool-group-head"><span>01</span><h3>应用开发</h3><small>BUILD</small></div>
+              <div class="tool-tags">{[profile.skills[0], profile.skills[1], profile.skills[2], profile.skills[5]].map((skill) => <span>{skill}</span>)}</div>
+            </article>
+            <article class="tool-group">
+              <div class="tool-group-head"><span>02</span><h3>AI 与数据</h3><small>RETRIEVE</small></div>
+              <div class="tool-tags">{[profile.skills[3], profile.skills[4]].map((skill) => <span>{skill}</span>)}</div>
+            </article>
+            <article class="tool-group">
+              <div class="tool-group-head"><span>03</span><h3>质量与交付</h3><small>VERIFY</small></div>
+              <div class="tool-tags">{profile.skills.slice(6).map((skill) => <span>{skill}</span>)}</div>
+            </article>
+            <div class="quality-loop" aria-label="质量关注闭环">
+              <span>风险识别</span><i></i><span>自动验证</span><i></i><span>反馈改进</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="bottom-meta"><span class="availability-dot"></span><span>PORTFOLIO / {profile.displayName}</span><span class="meta-divider">·</span><span>© {year}</span></div>
+      <div class="scene-pager">
+        <button class="pager-arrow" type="button" data-prev aria-label="上一个场景" disabled>←</button>
+        <div class="pager-dots" role="group" aria-label="选择作品集场景">
+          {scenes.map((scene, index) => (
+            <button type="button" class="pager-dot" data-go={index} aria-label={`前往${scene.label}`} aria-current={index === 0 ? "step" : undefined}></button>
+          ))}
+        </div>
+        <span class="pager-count"><b id="current-scene">01</b><span>/</span>05</span>
+        <button class="pager-arrow" type="button" data-next aria-label="下一个场景">→</button>
+      </div>
+      <div class="keyboard-hint"><span>滚轮或</span><kbd>←</kbd><kbd>→</kbd><span>切换场景</span></div>
+    </footer>
+    <div class="sr-only" id="scene-announcement" aria-live="polite" aria-atomic="true">场景 1：个人定位</div>
+  </div>
+</SiteLayout>
+
+<script>
+  const scenes = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
+  const goButtons = [...document.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>("[data-go]")];
+  const prevButton = document.querySelector<HTMLButtonElement>("[data-prev]");
+  const nextButton = document.querySelector<HTMLButtonElement>("[data-next]");
+  const currentLabel = document.querySelector<HTMLElement>("#current-scene");
+  const announcement = document.querySelector<HTMLElement>("#scene-announcement");
+  const sceneNames = ["个人定位", "项目作品", "更多项目", "经历教育", "技术栈"];
+  let activeIndex = 0;
+
+  function showScene(index: number) {
+    const focusedInsideScene = scenes[activeIndex]?.contains(document.activeElement);
+    activeIndex = Math.max(0, Math.min(scenes.length - 1, index));
+    scenes.forEach((scene, sceneIndex) => {
+      const active = sceneIndex === activeIndex;
+      scene.classList.toggle("is-active", active);
+      scene.setAttribute("aria-hidden", String(!active));
+      if (active) scene.removeAttribute("inert");
+      else scene.setAttribute("inert", "");
+    });
+    document.querySelectorAll<HTMLElement>("[data-go]").forEach((control) => {
+      const active = Number(control.dataset.go) === activeIndex;
+      if (control.tagName === "BUTTON" && control.closest(".main-nav")) {
+        if (active) control.setAttribute("aria-current", "page");
+        else control.removeAttribute("aria-current");
+      }
+      if (control.classList.contains("pager-dot")) {
+        if (active) control.setAttribute("aria-current", "step");
+        else control.removeAttribute("aria-current");
+      }
+    });
+    if (currentLabel) currentLabel.textContent = String(activeIndex + 1).padStart(2, "0");
+    if (announcement) announcement.textContent = `场景 ${activeIndex + 1}：${sceneNames[activeIndex]}`;
+    if (prevButton) prevButton.disabled = activeIndex === 0;
+    if (nextButton) nextButton.disabled = activeIndex === scenes.length - 1;
+    if (focusedInsideScene) scenes[activeIndex].querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
+  }
+
+  goButtons.forEach((control) => {
+    control.addEventListener("click", (event) => {
+      event.preventDefault();
+      showScene(Number(control.dataset.go));
+    });
+  });
+  prevButton?.addEventListener("click", () => showScene(activeIndex - 1));
+  nextButton?.addEventListener("click", () => showScene(activeIndex + 1));
+
+  document.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+    if (event.key === "ArrowRight" || event.key === "PageDown") {
+      event.preventDefault();
+      showScene(activeIndex + 1);
+    } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+      event.preventDefault();
+      showScene(activeIndex - 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      showScene(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      showScene(scenes.length - 1);
+    }
+  });
+
+  let wheelDistance = 0;
+  let wheelLocked = false;
+  let wheelUnlockAt = 0;
+  let wheelIdleTimer: number | undefined;
+  window.addEventListener("wheel", (event) => {
+    if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    event.preventDefault();
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+    if (!wheelLocked) {
+      wheelDistance += delta;
+      if (Math.abs(wheelDistance) >= 40) {
+        showScene(activeIndex + (wheelDistance > 0 ? 1 : -1));
+        wheelDistance = 0;
+        wheelLocked = true;
+        wheelUnlockAt = performance.now() + 650;
+      }
+    }
+    window.clearTimeout(wheelIdleTimer);
+    wheelIdleTimer = window.setTimeout(() => {
+      wheelDistance = 0;
+      wheelLocked = false;
+    }, Math.max(180, wheelUnlockAt - performance.now()));
+  }, { passive: false });
+
+  const stage = document.querySelector<HTMLElement>("#stage");
+  let touchStartX = 0;
+  let touchStartY = 0;
+  stage?.addEventListener("touchstart", (event) => {
+    const touch = event.changedTouches[0];
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+  }, { passive: true });
+  stage?.addEventListener("touchend", (event) => {
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - touchStartX;
+    const deltaY = touch.clientY - touchStartY;
+    if (Math.abs(deltaX) > 60 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+      showScene(activeIndex + (deltaX < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+</script>
