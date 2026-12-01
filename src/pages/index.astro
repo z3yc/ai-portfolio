@@ -1,65 +1,51 @@
 ---
-import fs from "node:fs";
-import path from "node:path";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { profile, toolkit } from "../data/profile";
 import { projects, moreProjects } from "../data/projects";
 
-const root = process.cwd();
-const shotExists = (src: string) =>
-  fs.existsSync(path.join(root, "public", src.replace(/^\//, "")));
-
-const workItems = projects.map((project) => ({
-  ...project,
-  visibleShots: project.shots.filter((shot) => shotExists(shot.src)),
-}));
-
-const sections = [
+const scenes = [
   { id: "intro", label: "个人定位", short: "INTRO" },
   { id: "work", label: "项目作品", short: "WORK" },
-  { id: "more-work", label: "更多仓库", short: "MORE" },
+  { id: "more-work", label: "更多项目", short: "MORE" },
   { id: "experience", label: "经历教育", short: "EXPERIENCE" },
   { id: "toolkit", label: "技术栈", short: "TOOLKIT" },
 ];
+const sceneNames = scenes.map((scene) => scene.label);
 const year = new Date().getFullYear();
 ---
 
 <SiteLayout>
   <div class="site-shell">
-    <a class="skip-link" href="#work">跳到代表项目</a>
+    <a class="skip-link" href="#work" data-go="1">跳到代表项目</a>
 
     <header class="topbar">
-      <a class="brand" href="#intro" aria-label={`${profile.displayName}，回到个人介绍`}>
+      <a class="brand" href="#intro" data-go="0" aria-label={`${profile.displayName}，回到个人介绍`}>
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="brand-copy"><strong>{profile.displayName}</strong><small>AI QUALITY · APPLICATIONS</small></span>
       </a>
-      <nav class="main-nav" aria-label="页面章节">
-        {sections.map((section) => (
-          <a href={`#${section.id}`} data-nav={section.id}>{section.label}</a>
+      <nav class="main-nav" aria-label="场景导航">
+        {scenes.map((scene, index) => (
+          <a href={`#${scene.id}`} data-go={index} aria-current={index === 0 ? "page" : undefined}>{scene.label}</a>
         ))}
       </nav>
       <div class="header-actions">
-        <a class="header-link" href={profile.emailHref}>邮箱</a>
+        <a class="header-link header-mail" href={profile.emailHref}>邮箱</a>
         <a class="header-link" href={profile.github} target="_blank" rel="noreferrer">GITHUB <span aria-hidden="true">↗</span></a>
         <a class="header-resume" href={profile.resume.primary} download>简历 PDF <span aria-hidden="true">↓</span></a>
       </div>
     </header>
 
-    <main>
-      <section class="section section-intro" id="intro" aria-labelledby="intro-title">
-        <div class="section-inner intro-layout">
+    <main class="stage" id="stage" aria-label="作品集场景">
+      <section class="scene scene-intro is-active" id="intro" data-scene="0" aria-labelledby="intro-title">
+        <div class="scene-inner intro-layout">
           <div class="intro-copy">
             <div class="eyebrow"><span class="eyebrow-mark"></span> AI TESTING <span class="slash">/</span> LLM APPLICATIONS</div>
-            <h1 id="intro-title">把模型能力，<br /><em>做成可靠体验。</em></h1>
+            <h1 id="intro-title" tabindex="-1">把模型能力，<br /><em>做成可靠体验。</em></h1>
             <p class="intro-lede">{profile.intro}</p>
 
             <div class="intro-actions">
-              <a class="button button-primary" href={profile.resume.primary} download>
-                下载简历 PDF <span aria-hidden="true">↓</span>
-              </a>
-              <a class="button button-outline" href={profile.emailHref}>
-                邮件联系 <span aria-hidden="true">✉</span>
-              </a>
+              <a class="button button-primary" href={profile.resume.primary} download>下载简历 PDF <span aria-hidden="true">↓</span></a>
+              <a class="button button-outline" href={profile.emailHref}>邮件联系 <span aria-hidden="true">✉</span></a>
               <a class="quiet-link" href={profile.github} target="_blank" rel="noreferrer">GitHub 主页 <span aria-hidden="true">↗</span></a>
             </div>
             <a class="mail-line" href={profile.emailHref} aria-label={`发送邮件到 ${profile.email}`}>{profile.email}</a>
@@ -93,18 +79,18 @@ const year = new Date().getFullYear();
         </div>
       </section>
 
-      <section class="section section-work" id="work" aria-labelledby="work-title">
-        <div class="section-inner">
+      <section class="scene scene-work" id="work" data-scene="1" aria-labelledby="work-title" aria-hidden="true">
+        <div class="scene-inner">
           <div class="scene-heading">
             <div>
               <div class="eyebrow"><span class="scene-count">02</span> SELECTED WORK</div>
-              <h2 id="work-title">两个项目，<em>两种落地路径。</em></h2>
+              <h2 id="work-title" tabindex="-1">两个项目，<em>两种落地路径。</em></h2>
             </div>
             <p>每个项目按问题、做法、结果展开，截图与代码都能点开核对。</p>
           </div>
 
           <div class="project-grid">
-            {workItems.map((project) => (
+            {projects.map((project) => (
               <article class="project-card">
                 <div class="project-head">
                   <span>{project.number} <i>/</i> {project.category}</span>
@@ -112,34 +98,13 @@ const year = new Date().getFullYear();
                 </div>
 
                 <figure class="project-figure">
-                  {project.visibleShots.length > 0 ? (
-                    <div class="shot-strip">
-                      {project.visibleShots.map((shot) => (
-                        <a class="shot" href={shot.src} target="_blank" rel="noreferrer" aria-label={`放大查看：${shot.alt}`}>
-                          <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
-                        </a>
-                      ))}
-                    </div>
-                  ) : (
-                    <div class={`project-visual project-visual-${project.fallback}`}>
-                      {project.fallback === "flow" ? (
-                        <div class="flow-business">
-                          <div class="flow-box"><small>READ</small><b>业务数据</b><span>只读访问</span></div>
-                          <span class="flow-arrow" aria-hidden="true">→</span>
-                          <div class="flow-box flow-agent"><small>AGENT</small><b>Agent 服务</b><span>旁路接入</span></div>
-                          <span class="flow-arrow" aria-hidden="true">→</span>
-                          <div class="flow-box"><small>WRITE</small><b>Java API</b><span>复用事务</span></div>
-                        </div>
-                      ) : (
-                        <div class="flow-assistant">
-                          <div class="assistant-query"><span>USER INPUT</span><b>问题 / 指令</b></div>
-                          <div class="assistant-path"><i></i><i></i><i></i></div>
-                          <div class="assistant-modules"><span>RAG 检索</span><span>工具调用</span><span>双层记忆</span></div>
-                          <div class="assistant-output"><span>ANSWER</span><b>引用溯源 · 人工确认</b></div>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  <div class="shot-strip">
+                    {project.shots.map((shot) => (
+                      <a class="shot" href={shot.src} target="_blank" rel="noreferrer" aria-label={`放大查看：${shot.alt}`}>
+                        <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="eager" decoding="async" />
+                      </a>
+                    ))}
+                  </div>
                   <figcaption>{project.shotCaption}</figcaption>
                 </figure>
 
@@ -162,12 +127,12 @@ const year = new Date().getFullYear();
         </div>
       </section>
 
-      <section class="section section-more-work" id="more-work" aria-labelledby="more-work-title">
-        <div class="section-inner">
+      <section class="scene scene-more-work" id="more-work" data-scene="2" aria-labelledby="more-work-title" aria-hidden="true">
+        <div class="scene-inner">
           <div class="scene-heading">
             <div>
               <div class="eyebrow"><span class="scene-count">03</span> MORE FROM GITHUB</div>
-              <h2 id="more-work-title">继续探索，<em>更多工程实践。</em></h2>
+              <h2 id="more-work-title" tabindex="-1">继续探索，<em>更多工程实践。</em></h2>
             </div>
             <p>两个 make.fun 挑战仓库，代码与规格都在 GitHub。</p>
           </div>
@@ -189,12 +154,12 @@ const year = new Date().getFullYear();
         </div>
       </section>
 
-      <section class="section section-experience" id="experience" aria-labelledby="experience-title">
-        <div class="section-inner">
+      <section class="scene scene-experience" id="experience" data-scene="3" aria-labelledby="experience-title" aria-hidden="true">
+        <div class="scene-inner">
           <div class="scene-heading">
             <div>
               <div class="eyebrow"><span class="scene-count">04</span> EXPERIENCE & EDUCATION</div>
-              <h2 id="experience-title">在真实交付里，<br /><em>积累质量经验。</em></h2>
+              <h2 id="experience-title" tabindex="-1">在真实交付里，<br /><em>积累质量经验。</em></h2>
             </div>
             <p>覆盖政务与企业级系统质量保障，也参与 Web 项目交付与企业客户实施。</p>
           </div>
@@ -231,12 +196,12 @@ const year = new Date().getFullYear();
         </div>
       </section>
 
-      <section class="section section-toolkit" id="toolkit" aria-labelledby="toolkit-title">
-        <div class="section-inner">
+      <section class="scene scene-toolkit" id="toolkit" data-scene="4" aria-labelledby="toolkit-title" aria-hidden="true">
+        <div class="scene-inner">
           <div class="toolkit-layout">
             <div class="toolkit-intro">
               <div class="eyebrow"><span class="scene-count">05</span> ENGINEERING TOOLKIT</div>
-              <h2 id="toolkit-title">让 AI 应用，<br /><em>进入工程闭环。</em></h2>
+              <h2 id="toolkit-title" tabindex="-1">让 AI 应用，<br /><em>进入工程闭环。</em></h2>
               <p>技能围绕可交付的 AI 应用展开，每项都标注了实际使用它的项目。</p>
               <a class="quiet-link" href={profile.github} target="_blank" rel="noreferrer">继续看代码与项目 <span aria-hidden="true">↗</span></a>
             </div>
@@ -268,8 +233,7 @@ const year = new Date().getFullYear();
           <div class="contact-cta" id="contact">
             <div class="contact-copy">
               <div class="eyebrow"><span class="eyebrow-mark"></span> CONTACT</div>
-              <h2>想聊聊 AI 质量工程？</h2>
-              <p>直接邮件沟通，或先下载简历了解项目与质量实践细节。</p>
+              <h3>想聊聊 AI 质量工程？</h3>
             </div>
             <div class="contact-actions">
               <a class="button button-primary" href={profile.emailHref}>{profile.email}</a>
@@ -288,54 +252,179 @@ const year = new Date().getFullYear();
         <span class="meta-divider">·</span>
         <span>© {year}</span>
       </div>
-      <nav class="footer-nav" aria-label="页脚导航">
-        {sections.map((section) => (
-          <a href={`#${section.id}`}>{section.short}</a>
-        ))}
-      </nav>
-      <div class="footer-contact">
-        <a href={profile.emailHref}>{profile.email}</a>
-        <span class="meta-divider">·</span>
-        <a href={profile.github} target="_blank" rel="noreferrer">GITHUB ↗</a>
+      <div class="scene-pager">
+        <button class="pager-arrow" type="button" data-prev aria-label="上一个场景" disabled>←</button>
+        <div class="pager-dots" role="group" aria-label="选择作品集场景">
+          {scenes.map((scene, index) => (
+            <button type="button" class="pager-dot" data-go={index} aria-label={`前往${scene.label}`} aria-current={index === 0 ? "step" : undefined}></button>
+          ))}
+        </div>
+        <span class="pager-count"><b id="current-scene">01</b><span>/</span>05</span>
+        <button class="pager-arrow" type="button" data-next aria-label="下一个场景">→</button>
       </div>
+      <div class="keyboard-hint"><span>滚轮或</span><kbd>←</kbd><kbd>→</kbd><span>切换场景</span></div>
     </footer>
+
+    <div class="sr-only" id="scene-announcement" aria-live="polite" aria-atomic="true">场景 1：{sceneNames[0]}</div>
   </div>
 </SiteLayout>
 
 <script>
-  const navLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-nav]")];
-  const trackedSections = [...document.querySelectorAll<HTMLElement>("main section[id]")];
-
-  const setActive = (id: string) => {
-    navLinks.forEach((link) => {
-      if (link.dataset.nav === id) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
-    });
+  const scenes = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
+  const goControls = [...document.querySelectorAll<HTMLElement>("[data-go]")];
+  const prevButton = document.querySelector<HTMLButtonElement>("[data-prev]");
+  const nextButton = document.querySelector<HTMLButtonElement>("[data-next]");
+  const currentLabel = document.querySelector<HTMLElement>("#current-scene");
+  const announcement = document.querySelector<HTMLElement>("#scene-announcement");
+  const sceneNames = ["个人定位", "项目作品", "更多项目", "经历教育", "技术栈"];
+  const sceneIds = ["intro", "work", "more-work", "experience", "toolkit"];
+  // #contact 属于最后一个场景
+  const hashToIndex: Record<string, number> = {
+    intro: 0, work: 1, "more-work": 2, experience: 3, toolkit: 4, contact: 4,
   };
+  const desktopQuery = window.matchMedia("(min-width: 821px)");
+  let sceneMode = desktopQuery.matches;
+  let activeIndex = 0;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setActive(visible.target.id);
-    },
-    { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.25, 0.5, 1] },
-  );
-  trackedSections.forEach((section) => observer.observe(section));
+  function syncHash(index: number) {
+    const hash = `#${sceneIds[index]}`;
+    if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
+  }
 
-  // 锚点跳转后把焦点交给目标区块标题，方便键盘与读屏用户
-  const contentLinks = [...document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
-  contentLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      const id = link.getAttribute("href")?.slice(1);
-      if (!id) return;
-      const target = document.getElementById(id);
-      const heading = target?.querySelector<HTMLElement>("h1, h2");
-      if (heading) {
-        heading.setAttribute("tabindex", "-1");
-        window.setTimeout(() => heading.focus({ preventScroll: true }), 260);
+  function showScene(index: number, options: { updateHash?: boolean } = {}) {
+    if (!sceneMode) return;
+    const focusedInsideScene = scenes[activeIndex]?.contains(document.activeElement);
+    activeIndex = Math.max(0, Math.min(scenes.length - 1, index));
+    scenes.forEach((scene, sceneIndex) => {
+      const active = sceneIndex === activeIndex;
+      scene.classList.toggle("is-active", active);
+      scene.setAttribute("aria-hidden", String(!active));
+      if (active) scene.removeAttribute("inert");
+      else scene.setAttribute("inert", "");
+    });
+    goControls.forEach((control) => {
+      const active = Number(control.dataset.go) === activeIndex;
+      if (control.tagName === "A" && control.closest(".main-nav")) {
+        if (active) control.setAttribute("aria-current", "page");
+        else control.removeAttribute("aria-current");
+      }
+      if (control.classList.contains("pager-dot")) {
+        if (active) control.setAttribute("aria-current", "step");
+        else control.removeAttribute("aria-current");
+      }
+    });
+    if (currentLabel) currentLabel.textContent = String(activeIndex + 1).padStart(2, "0");
+    if (announcement) announcement.textContent = `场景 ${activeIndex + 1}：${sceneNames[activeIndex]}`;
+    if (prevButton) prevButton.disabled = activeIndex === 0;
+    if (nextButton) nextButton.disabled = activeIndex === scenes.length - 1;
+    if (focusedInsideScene) scenes[activeIndex].querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
+    if (options.updateHash !== false) syncHash(activeIndex);
+  }
+
+  goControls.forEach((control) => {
+    control.addEventListener("click", (event) => {
+      // 移动端恢复普通文档流，锚点交给浏览器处理
+      if (!sceneMode) return;
+      event.preventDefault();
+      const target = Number(control.dataset.go);
+      showScene(target);
+      if (control.classList.contains("skip-link")) {
+        scenes[target]?.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
       }
     });
   });
+  prevButton?.addEventListener("click", () => showScene(activeIndex - 1));
+  nextButton?.addEventListener("click", () => showScene(activeIndex + 1));
+
+  document.addEventListener("keydown", (event) => {
+    if (!sceneMode) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+    if (event.key === "ArrowRight" || event.key === "PageDown") {
+      event.preventDefault();
+      showScene(activeIndex + 1);
+    } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+      event.preventDefault();
+      showScene(activeIndex - 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      showScene(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      showScene(scenes.length - 1);
+    }
+  });
+
+  let wheelDistance = 0;
+  let wheelLocked = false;
+  let wheelUnlockAt = 0;
+  let wheelIdleTimer: number | undefined;
+  window.addEventListener("wheel", (event) => {
+    if (!sceneMode) return;
+    if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    event.preventDefault();
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+    if (!wheelLocked) {
+      wheelDistance += delta;
+      if (Math.abs(wheelDistance) >= 40) {
+        showScene(activeIndex + (wheelDistance > 0 ? 1 : -1));
+        wheelDistance = 0;
+        wheelLocked = true;
+        wheelUnlockAt = performance.now() + 650;
+      }
+    }
+    window.clearTimeout(wheelIdleTimer);
+    wheelIdleTimer = window.setTimeout(() => {
+      wheelDistance = 0;
+      wheelLocked = false;
+    }, Math.max(180, wheelUnlockAt - performance.now()));
+  }, { passive: false });
+
+  const stage = document.querySelector<HTMLElement>("#stage");
+  let touchStartX = 0;
+  let touchStartY = 0;
+  stage?.addEventListener("touchstart", (event) => {
+    const touch = event.changedTouches[0];
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+  }, { passive: true });
+  stage?.addEventListener("touchend", (event) => {
+    if (!sceneMode) return;
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - touchStartX;
+    const deltaY = touch.clientY - touchStartY;
+    if (Math.abs(deltaX) > 60 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+      showScene(activeIndex + (deltaX < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  // 支持直接访问 /#work 之类的锚点，也支持浏览器前进后退
+  function sceneFromHash(): number | null {
+    const id = window.location.hash.replace("#", "");
+    return id && id in hashToIndex ? hashToIndex[id] : null;
+  }
+  window.addEventListener("hashchange", () => {
+    const index = sceneFromHash();
+    if (index !== null && sceneMode) showScene(index, { updateHash: false });
+  });
+
+  function applyMode() {
+    sceneMode = desktopQuery.matches;
+    if (sceneMode) {
+      scenes.forEach((scene) => scene.setAttribute("aria-hidden", "true"));
+      showScene(sceneFromHash() ?? activeIndex, { updateHash: false });
+    } else {
+      scenes.forEach((scene) => {
+        scene.classList.remove("is-active");
+        scene.removeAttribute("aria-hidden");
+        scene.removeAttribute("inert");
+      });
+    }
+  }
+  desktopQuery.addEventListener("change", applyMode);
+  applyMode();
+
+  const initialIndex = sceneFromHash();
+  if (initialIndex !== null && sceneMode) showScene(initialIndex, { updateHash: false });
 </script>
