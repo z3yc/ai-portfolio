@@ -1,6 +1,20 @@
 # AI 质量工程作品集
 
-基于 **Astro + TypeScript** 的轻量级个人作品集，面向 AI 测试与大模型应用开发岗位。页面为静态生成，不需要数据库、模型 API 或运行时服务，适合 2 核 / 2 GB 内存、3 Mbps 带宽的 Linux 服务器。
+基于 **Astro + TypeScript** 的单页作品集，面向 AI 测试开发与大模型应用开发岗位。页面为静态生成，不需要数据库、模型 API 或运行时服务，适合 2 核 / 2 GB 内存、3 Mbps 带宽的 Linux 服务器。
+
+## 页面结构与交互
+
+页面按正常文档流滚动浏览，顶部导航固定并随滚动高亮当前章节：
+
+| 锚点 | 内容 |
+| --- | --- |
+| `#intro` | 个人定位、邮箱与简历下载、3 个 GitHub 可核验指标 |
+| `#work` | DKD、Copilot-Lite 两个代表项目：截图 + 问题 / 做法 / 结果 |
+| `#more-work` | 两个 make.fun 挑战仓库 |
+| `#experience` | 工作经历与教育背景 |
+| `#toolkit` | 技术栈（逐项标注对应项目）与联系方式 |
+
+首屏和末屏都提供 **邮箱直达** 与 **简历 PDF 下载**；首屏三个指标分别链接到 GitHub 提交记录、测试目录与 CI 配置，招聘者可以逐项点开核对。导航支持键盘与读屏，锚点跳转后焦点会移到对应标题。
 
 ## 本地运行
 
@@ -20,16 +34,21 @@ npm run preview
 
 构建产物位于 `dist/`，可直接由 Nginx、Caddy 或任何静态文件服务器托管。
 
-## 编辑个人资料与作品
+> 当前机器若仍是 Node `22.22.x`，Astro 7 会直接拒绝启动；升级到 `22.23.4` 及以上即可。
 
-- `src/data/profile.ts`：姓名、求职方向、简历成果、工作经历、教育背景和技术栈。
-- `src/data/projects.ts`：公开项目、GitHub 链接和 Copilot-Lite 在线体验链接。
-- `src/pages/index.astro`：单屏场景结构、导航与切换交互。
-- `src/styles/global.css`：完整响应式视觉样式。
+## 编辑内容与素材
 
-主页内容依据两份简历和公开仓库整理，展示 DKD、Copilot-Lite、个人站点 RAG 原型及两个 make.fun 挑战仓库，以及工作经历与教育背景。未确认的个人贡献范围不作独立原创表述。页面不展示手机号或邮箱。
+- `src/data/profile.ts`：姓名、联系方式、简历文件路径、可核验指标、工作经历、教育背景、技术栈分组（每项带 `for` 字段标注所属项目）。
+- `src/data/projects.ts`：代表项目（问题 / 做法 / 结果 / 截图 / 仓库链接）与更多仓库卡片。
+- `src/pages/index.astro`：页面结构与锚点导航、滚动高亮脚本。
+- `src/styles/global.css`：完整响应式样式。
 
-页面固定在一个视口中，以轻柔转场切换个人定位、项目作品、更多仓库、经历教育和技术栈。可使用导航、鼠标滚轮、底部箭头或进度点切换；键盘支持左右方向键、Home 和 End，触屏支持左右滑动。页面不请求在线模型、不上传内容，并支持系统的减少动态效果设置。
+素材目录：
+
+- `public/resume/`：简历 PDF（`resume-ai-testing.pdf` 为主按钮，`resume-llm-app.pdf` 为大模型应用方向）。
+- `public/shots/`：项目截图。DKD 的两张来自仓库 `docs/evidence`，Copilot-Lite 截图放入 `public/shots/copilot-lite.png` 后会自动替换卡片里的占位示意图（构建时检测文件是否存在）。
+
+页面不请求在线模型、不上传内容，并支持系统的减少动态效果设置。
 
 ## 部署到轻量 Linux 服务器
 
@@ -53,7 +72,7 @@ server {
         try_files $uri $uri/ =404;
     }
 
-    location ~* \.(css|js|svg|ico|woff2)$ {
+    location ~* \.(css|js|svg|ico|woff2|png|pdf)$ {
         expires 7d;
         add_header Cache-Control "public, max-age=604800, immutable";
     }
@@ -64,4 +83,4 @@ server {
 
 ## 版本管理
 
-提交遵循常规 Git 提交；首次版本标记为 `v0.1.0`。后续可以按 `fix:`、`feat:` 等前缀记录变更。
+提交遵循常规 Git 提交；`v0.1.0` 为初始单屏版本，滚动版与转化改造在 `fix/portfolio-p0-p2` 分支上提交。
