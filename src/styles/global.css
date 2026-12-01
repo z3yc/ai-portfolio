@@ -568,9 +568,8 @@ h1 em, h2 em { color: var(--accent-dark); font-style: normal; }
 .contact-copy h2 { margin: 12px 0 8px; color: #26301f; font-size: clamp(23px, 2.4vw, 31px); font-weight: 620; letter-spacing: -0.015em; }
 .contact-copy p { max-width: 460px; color: #46513f; font-size: 14.5px; line-height: 1.8; }
 .contact-actions { display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto; min-width: 296px; }
-.contact-secondary { color: #43513e; font-size: 13px; text-align: center; }
-.contact-secondary:hover { text-decoration: underline; text-underline-offset: 3px; }
-.contact-secondary span { color: var(--accent); }
+.contact-actions .button { justify-content: center; }
+.button-compact { padding: 11px 18px; font-size: 13.5px; }
 
 /* ---------- footer ---------- */
 .bottom-bar {
