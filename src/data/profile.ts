@@ -2,35 +2,34 @@ export const profile = {
   displayName: "张宇",
   role: "AI 测试开发 / 大模型应用开发",
   intro:
-    "测试开发出身，兼具 Agent / RAG 全栈实践。用自动化与评测体系守住质量边界，也把模型能力落到真实业务。",
+    "从质量保障走向 AI 应用工程：用可检查的 Agent 边界、检索链路和自动化门禁，把模型能力落到真实业务。",
   github: "https://github.com/z3yc",
   email: "2434519173@qq.com",
-  emailHref: "mailto:2434519173@qq.com",
   resume: {
     primary: "/resume/resume-ai-testing.pdf",
     primaryLabel: "下载简历 PDF",
     secondary: "/resume/resume-llm-app.pdf",
     secondaryLabel: "大模型应用方向简历",
   },
-  // 每个指标都对应一个可点开核验的 GitHub 地址，页面不做无出处声明。
+  // 每个指标都对应一个可点开核验的 GitHub 地址。
   highlights: [
     {
-      value: "349",
-      label: "Copilot-Lite 提交",
-      href: "https://github.com/z3yc/copilot-lite/commits/main",
-      verify: "查看提交记录",
-    },
-    {
-      value: "370",
-      label: "后端用例",
-      href: "https://github.com/z3yc/copilot-lite/tree/main/backend/tests",
-      verify: "查看测试目录",
-    },
-    {
       value: "80%",
-      label: "覆盖率门槛",
+      label: "Copilot-Lite 覆盖率门槛",
       href: "https://github.com/z3yc/copilot-lite/blob/main/backend/pyproject.toml",
       verify: "查看 CI 配置",
+    },
+    {
+      value: "2",
+      label: "Copilot-Lite 编排路径",
+      href: "https://github.com/z3yc/copilot-lite/blob/main/README.md",
+      verify: "查看架构说明",
+    },
+    {
+      value: "1",
+      label: "DKD 业务写入者",
+      href: "https://github.com/z3yc/DKD/blob/main/README.md",
+      verify: "查看权限边界",
     },
   ],
   experience: [
@@ -80,33 +79,27 @@ export const profile = {
 // 技术栈逐项标注用到它的项目，避免笼统罗列。
 export const toolkit = [
   {
-    title: "应用开发",
+    title: "大模型应用",
     code: "BUILD",
     items: [
       { name: "Python / FastAPI", for: ["DKD", "Copilot-Lite"] },
       { name: "Java / Spring Boot", for: ["DKD"] },
       { name: "TypeScript / React", for: ["Copilot-Lite"] },
       { name: "LangGraph / ReAct", for: ["DKD", "Copilot-Lite"] },
-    ],
-  },
-  {
-    title: "AI 与数据",
-    code: "RETRIEVE",
-    items: [
-      { name: "RAG / RAGAS 评测", for: ["Copilot-Lite"] },
+      { name: "SSE / Function Calling", for: ["DKD", "Copilot-Lite"] },
       { name: "Qdrant / BM25 / Rerank", for: ["Copilot-Lite"] },
-      { name: "MySQL / PostgreSQL", for: ["DKD", "Copilot-Lite"] },
-      { name: "Redis / SSE", for: ["DKD"] },
     ],
   },
   {
-    title: "质量与交付",
+    title: "AI 测试开发",
     code: "VERIFY",
     items: [
       { name: "pytest / Playwright", for: ["DKD", "Copilot-Lite"] },
+      { name: "RAG / RAGAS 评测", for: ["Copilot-Lite"] },
+      { name: "CI / SQL 漂移检查", for: ["Copilot-Lite"] },
       { name: "JMeter 压测", for: ["DKD"] },
       { name: "GitHub Actions / Jenkins", for: ["DKD", "Copilot-Lite"] },
-      { name: "覆盖率门禁", for: ["DKD", "Copilot-Lite"] },
+      { name: "覆盖率门禁 80%", for: ["Copilot-Lite"] },
     ],
   },
 ] as const;
