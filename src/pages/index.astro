@@ -1,14 +1,15 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { profile, toolkit } from "../data/profile";
-import { projects, moreProjects } from "../data/projects";
+import { projects, evidenceCards, notes } from "../data/projects";
 
 const scenes = [
   { id: "intro", label: "个人定位", short: "INTRO" },
   { id: "work", label: "项目作品", short: "WORK" },
-  { id: "more-work", label: "更多项目", short: "MORE" },
+  { id: "evidence", label: "工程证据", short: "EVIDENCE" },
+  { id: "notes", label: "技术笔记", short: "NOTES" },
   { id: "experience", label: "经历教育", short: "EXPERIENCE" },
-  { id: "toolkit", label: "技术栈", short: "TOOLKIT" },
+  { id: "toolkit", label: "能力地图", short: "CAPABILITIES" },
 ];
 const sceneNames = scenes.map((scene) => scene.label);
 const year = new Date().getFullYear();
@@ -29,7 +30,7 @@ const year = new Date().getFullYear();
         ))}
       </nav>
       <div class="header-actions">
-        <a class="header-link header-mail" href={profile.emailHref}>邮箱</a>
+        <span class="header-link header-mail" aria-label={`邮箱地址：${profile.email}`}>{profile.email}</span>
         <a class="header-link" href={profile.github} target="_blank" rel="noreferrer">GITHUB <span aria-hidden="true">↗</span></a>
         <a class="header-resume" href={profile.resume.primary} download>简历 PDF <span aria-hidden="true">↓</span></a>
       </div>
@@ -45,10 +46,10 @@ const year = new Date().getFullYear();
 
             <div class="intro-actions">
               <a class="button button-primary" href={profile.resume.primary} download>下载简历 PDF <span aria-hidden="true">↓</span></a>
-              <a class="button button-outline" href={profile.emailHref}>邮件联系 <span aria-hidden="true">✉</span></a>
+              <a class="button button-outline" href="#contact" data-go="5">查看邮箱 <span aria-hidden="true">✉</span></a>
               <a class="quiet-link" href={profile.github} target="_blank" rel="noreferrer">GitHub 主页 <span aria-hidden="true">↗</span></a>
             </div>
-            <a class="mail-line" href={profile.emailHref} aria-label={`发送邮件到 ${profile.email}`}>{profile.email}</a>
+            <span class="mail-line" aria-label={`邮箱地址：${profile.email}`}>{profile.email}</span>
 
             <div class="metrics" aria-label="可核验的关键数据">
               {profile.highlights.map((item) => (
@@ -62,7 +63,7 @@ const year = new Date().getFullYear();
           </div>
 
           <aside class="intro-visual" aria-hidden="true">
-            <div class="visual-kicker"><span>FIELD NOTES</span><span>01 — 05</span></div>
+            <div class="visual-kicker"><span>FIELD NOTES</span><span>01 — {String(scenes.length).padStart(2, "0")}</span></div>
             <div class="visual-orbit orbit-a"></div>
             <div class="visual-orbit orbit-b"></div>
             <div class="visual-center">
@@ -86,7 +87,7 @@ const year = new Date().getFullYear();
               <div class="eyebrow"><span class="scene-count">02</span> SELECTED WORK</div>
               <h2 id="work-title" tabindex="-1">两个项目，<em>两种落地路径。</em></h2>
             </div>
-            <p>每个项目按问题、做法、结果展开，截图与代码都能点开核对。</p>
+            <p>深挖架构、关键取舍和实际踩坑；界面截图可放大，代码与复盘回到项目仓库。</p>
           </div>
 
           <div class="project-grid">
@@ -109,10 +110,19 @@ const year = new Date().getFullYear();
                 </figure>
 
                 <h3>{project.title}</h3>
+                <div class="quality-loop" role="img" aria-label={`${project.title} 架构：${project.architecture.join(" → ")}`}>
+                  {project.architecture.map((part, index) => (
+                    <>
+                      <span>{part}</span>
+                      {index < project.architecture.length - 1 && <i aria-hidden="true"></i>}
+                    </>
+                  ))}
+                </div>
                 <dl class="evidence">
                   <div><dt>问题</dt><dd>{project.problem}</dd></div>
-                  <div><dt>做法</dt><dd>{project.approach}</dd></div>
-                  <div><dt>结果</dt><dd>{project.result}</dd></div>
+                  <div><dt>取舍</dt><dd>{project.tradeoff}</dd></div>
+                  <div><dt>{project.repairLabel}</dt><dd>{project.repair}</dd></div>
+                  <div><dt>交付</dt><dd>{project.result}</dd></div>
                 </dl>
 
                 <div class="project-foot">
@@ -127,18 +137,18 @@ const year = new Date().getFullYear();
         </div>
       </section>
 
-      <section class="scene scene-more-work" id="more-work" data-scene="2" aria-labelledby="more-work-title" aria-hidden="true">
+      <section class="scene scene-evidence" id="evidence" data-scene="2" aria-labelledby="evidence-title" aria-hidden="true">
         <div class="scene-inner">
           <div class="scene-heading">
             <div>
-              <div class="eyebrow"><span class="scene-count">03</span> MORE FROM GITHUB</div>
-              <h2 id="more-work-title" tabindex="-1">继续探索，<em>更多工程实践。</em></h2>
+              <div class="eyebrow"><span class="scene-count">03</span> ENGINEERING EVIDENCE</div>
+              <h2 id="evidence-title" tabindex="-1">把工程证据，<em>放到台面上。</em></h2>
             </div>
-            <p>两个 make.fun 挑战仓库，代码与规格都在 GitHub。</p>
+            <p>四张证据卡回到 DKD 与 Copilot-Lite，面试时可以沿着仓库入口继续核对。</p>
           </div>
 
           <div class="more-grid">
-            {moreProjects.map((project) => (
+            {evidenceCards.map((project) => (
               <article class="more-card">
                 <div class="more-card-top"><span>{project.number} / {project.category}</span><span aria-hidden="true">↗</span></div>
                 <h3>{project.title}</h3>
@@ -146,7 +156,7 @@ const year = new Date().getFullYear();
                 <div class="more-tags">{project.tags.map((tag) => <span>{tag}</span>)}</div>
                 <div class="more-card-bottom">
                   <span>{project.note}</span>
-                  <a href={project.href} target="_blank" rel="noreferrer" aria-label={`在 GitHub 查看${project.title}`}>查看仓库 ↗</a>
+                  <a href={project.href} target="_blank" rel="noreferrer" aria-label={`查看${project.title}的仓库证据`}>查看证据 ↗</a>
                 </div>
               </article>
             ))}
@@ -154,11 +164,37 @@ const year = new Date().getFullYear();
         </div>
       </section>
 
-      <section class="scene scene-experience" id="experience" data-scene="3" aria-labelledby="experience-title" aria-hidden="true">
+      <section class="scene scene-notes" id="notes" data-scene="3" aria-labelledby="notes-title" aria-hidden="true">
         <div class="scene-inner">
           <div class="scene-heading">
             <div>
-              <div class="eyebrow"><span class="scene-count">04</span> EXPERIENCE & EDUCATION</div>
+              <div class="eyebrow"><span class="scene-count">04</span> ENGINEERING NOTES</div>
+              <h2 id="notes-title" tabindex="-1">从真实项目里，<em>拆出可复用的方法。</em></h2>
+            </div>
+            <p>三篇短笔记对应两项主项目；截图留在项目卡，代码与说明回到原仓库。</p>
+          </div>
+
+          <div class="more-grid">
+            {notes.map((note, index) => (
+              <article class="more-card">
+                <div class="more-card-top"><span>NOTE 0{index + 1} / {note.project}</span><span aria-hidden="true">↗</span></div>
+                <h3>{note.title}</h3>
+                <p>{note.summary}</p>
+                <div class="more-card-bottom">
+                  <span>{note.project}</span>
+                  <a href={note.href} target="_blank" rel="noreferrer" aria-label={`${note.source}：${note.title}`}>{note.source} ↗</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="scene scene-experience" id="experience" data-scene="4" aria-labelledby="experience-title" aria-hidden="true">
+        <div class="scene-inner">
+          <div class="scene-heading">
+            <div>
+              <div class="eyebrow"><span class="scene-count">05</span> EXPERIENCE & EDUCATION</div>
               <h2 id="experience-title" tabindex="-1">在真实交付里，<br /><em>积累质量经验。</em></h2>
             </div>
             <p>覆盖政务与企业级系统质量保障，也参与 Web 项目交付与企业客户实施。</p>
@@ -196,13 +232,13 @@ const year = new Date().getFullYear();
         </div>
       </section>
 
-      <section class="scene scene-toolkit" id="toolkit" data-scene="4" aria-labelledby="toolkit-title" aria-hidden="true">
+      <section class="scene scene-toolkit" id="toolkit" data-scene="5" aria-labelledby="toolkit-title" aria-hidden="true">
         <div class="scene-inner">
           <div class="toolkit-layout">
             <div class="toolkit-intro">
-              <div class="eyebrow"><span class="scene-count">05</span> ENGINEERING TOOLKIT</div>
-              <h2 id="toolkit-title" tabindex="-1">让 AI 应用，<br /><em>进入工程闭环。</em></h2>
-              <p>技能围绕可交付的 AI 应用展开，每项都标注了实际使用它的项目。</p>
+              <div class="eyebrow"><span class="scene-count">06</span> CAPABILITY MAP</div>
+              <h2 id="toolkit-title" tabindex="-1">两条能力线，<br /><em>落在两个项目里。</em></h2>
+              <p>左侧聚焦大模型应用交付，右侧聚焦 AI 测试开发；每项能力都标注实际对应的项目。</p>
               <a class="quiet-link" href={profile.github} target="_blank" rel="noreferrer">继续看代码与项目 <span aria-hidden="true">↗</span></a>
             </div>
 
@@ -234,9 +270,9 @@ const year = new Date().getFullYear();
             <div class="contact-copy">
               <div class="eyebrow"><span class="eyebrow-mark"></span> CONTACT</div>
               <h3>想聊聊 AI 质量工程？</h3>
+              <span class="mail-line" aria-label={`邮箱地址：${profile.email}`}>{profile.email}</span>
             </div>
             <div class="contact-actions">
-              <a class="button button-primary" href={profile.emailHref}>{profile.email}</a>
               <a class="button button-outline" href={profile.resume.primary} download>下载简历 PDF <span aria-hidden="true">↓</span></a>
               <a class="button button-outline button-compact" href={profile.resume.secondary} download>{profile.resume.secondaryLabel} <span aria-hidden="true">↓</span></a>
             </div>
@@ -259,7 +295,7 @@ const year = new Date().getFullYear();
             <button type="button" class="pager-dot" data-go={index} aria-label={`前往${scene.label}`} aria-current={index === 0 ? "step" : undefined}></button>
           ))}
         </div>
-        <span class="pager-count"><b id="current-scene">01</b><span>/</span>05</span>
+        <span class="pager-count"><b id="current-scene">01</b><span>/</span>{String(scenes.length).padStart(2, "0")}</span>
         <button class="pager-arrow" type="button" data-next aria-label="下一个场景">→</button>
       </div>
       <div class="keyboard-hint"><span>滚轮或</span><kbd>←</kbd><kbd>→</kbd><span>切换场景</span></div>
@@ -271,32 +307,64 @@ const year = new Date().getFullYear();
 
 <script>
   const scenes = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
+  const stage = document.querySelector<HTMLElement>("#stage");
   const goControls = [...document.querySelectorAll<HTMLElement>("[data-go]")];
   const prevButton = document.querySelector<HTMLButtonElement>("[data-prev]");
   const nextButton = document.querySelector<HTMLButtonElement>("[data-next]");
   const currentLabel = document.querySelector<HTMLElement>("#current-scene");
   const announcement = document.querySelector<HTMLElement>("#scene-announcement");
-  const sceneNames = ["个人定位", "项目作品", "更多项目", "经历教育", "技术栈"];
-  const sceneIds = ["intro", "work", "more-work", "experience", "toolkit"];
+  const sceneNames = ["个人定位", "项目作品", "工程证据", "技术笔记", "经历教育", "能力地图"];
+  const sceneIds = ["intro", "work", "evidence", "notes", "experience", "toolkit"];
   // #contact 属于最后一个场景
   const hashToIndex: Record<string, number> = {
-    intro: 0, work: 1, "more-work": 2, experience: 3, toolkit: 4, contact: 4,
+    intro: 0, work: 1, evidence: 2, notes: 3, experience: 4, toolkit: 5, contact: 5,
   };
   const desktopQuery = window.matchMedia("(min-width: 821px)");
   let sceneMode = desktopQuery.matches;
   let activeIndex = 0;
+  let sceneTransitioning = false;
+  let sceneTransitionToken = 0;
+  let sceneTransitionTimer: number | undefined;
+  let pendingWheelDirection = 0;
 
   function syncHash(index: number) {
     const hash = `#${sceneIds[index]}`;
     if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
   }
 
-  function showScene(index: number, options: { updateHash?: boolean } = {}) {
+  function finishSceneTransition(token: number) {
+    if (token !== sceneTransitionToken) return;
+    sceneTransitioning = false;
+    window.clearTimeout(sceneTransitionTimer);
+    sceneTransitionTimer = undefined;
+
+    if (pendingWheelDirection !== 0) {
+      const direction = pendingWheelDirection;
+      pendingWheelDirection = 0;
+      window.requestAnimationFrame(() => showScene(activeIndex + direction, { source: "wheel" }));
+    }
+  }
+
+  stage?.addEventListener("transitionend", (event) => {
+    if (event.target !== scenes[activeIndex] || (event as TransitionEvent).propertyName !== "transform") return;
+    finishSceneTransition(sceneTransitionToken);
+  });
+
+  function showScene(index: number, options: { updateHash?: boolean; source?: "wheel" } = {}) {
     if (!sceneMode) return;
+    const nextIndex = Math.max(0, Math.min(scenes.length - 1, index));
+    if (options.source !== "wheel") pendingWheelDirection = 0;
+    const sameScene = nextIndex === activeIndex;
     const focusedInsideScene = scenes[activeIndex]?.contains(document.activeElement);
-    activeIndex = Math.max(0, Math.min(scenes.length - 1, index));
+    activeIndex = nextIndex;
+    if (!sameScene) {
+      sceneTransitioning = true;
+      sceneTransitionToken += 1;
+      window.clearTimeout(sceneTransitionTimer);
+    }
     scenes.forEach((scene, sceneIndex) => {
       const active = sceneIndex === activeIndex;
+      scene.style.setProperty("--scene-offset", `${sceneIndex < activeIndex ? -24 : 24}px`);
       scene.classList.toggle("is-active", active);
       scene.setAttribute("aria-hidden", String(!active));
       if (active) scene.removeAttribute("inert");
@@ -319,6 +387,10 @@ const year = new Date().getFullYear();
     if (nextButton) nextButton.disabled = activeIndex === scenes.length - 1;
     if (focusedInsideScene) scenes[activeIndex].querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
     if (options.updateHash !== false) syncHash(activeIndex);
+    if (!sameScene) {
+      const transitionToken = sceneTransitionToken;
+      sceneTransitionTimer = window.setTimeout(() => finishSceneTransition(transitionToken), 480);
+    }
   }
 
   goControls.forEach((control) => {
@@ -357,31 +429,44 @@ const year = new Date().getFullYear();
   });
 
   let wheelDistance = 0;
-  let wheelLocked = false;
-  let wheelUnlockAt = 0;
+  let wheelGestureConsumed = false;
   let wheelIdleTimer: number | undefined;
   window.addEventListener("wheel", (event) => {
     if (!sceneMode) return;
     if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-    event.preventDefault();
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
-    if (!wheelLocked) {
+    const activeScene = scenes[activeIndex];
+    const pointerIsInActiveScene = event.target instanceof Node && activeScene.contains(event.target);
+    const sceneAllowsVerticalScroll = ["auto", "scroll"].includes(window.getComputedStyle(activeScene).overflowY);
+    const sceneHasVerticalOverflow = activeScene.scrollHeight > activeScene.clientHeight + 1;
+    const sceneCanScroll = delta > 0
+      ? activeScene.scrollTop + activeScene.clientHeight < activeScene.scrollHeight - 1
+      : activeScene.scrollTop > 1;
+    if (pointerIsInActiveScene && sceneAllowsVerticalScroll && sceneHasVerticalOverflow && sceneCanScroll) {
+      wheelDistance = 0;
+      wheelGestureConsumed = false;
+      pendingWheelDirection = 0;
+      window.clearTimeout(wheelIdleTimer);
+      return;
+    }
+    event.preventDefault();
+    if (!wheelGestureConsumed) {
       wheelDistance += delta;
       if (Math.abs(wheelDistance) >= 40) {
-        showScene(activeIndex + (wheelDistance > 0 ? 1 : -1));
+        const direction = wheelDistance > 0 ? 1 : -1;
         wheelDistance = 0;
-        wheelLocked = true;
-        wheelUnlockAt = performance.now() + 650;
+        wheelGestureConsumed = true;
+        if (sceneTransitioning) pendingWheelDirection = direction;
+        else showScene(activeIndex + direction, { source: "wheel" });
       }
     }
     window.clearTimeout(wheelIdleTimer);
     wheelIdleTimer = window.setTimeout(() => {
       wheelDistance = 0;
-      wheelLocked = false;
-    }, Math.max(180, wheelUnlockAt - performance.now()));
+      wheelGestureConsumed = false;
+    }, 160);
   }, { passive: false });
 
-  const stage = document.querySelector<HTMLElement>("#stage");
   let touchStartX = 0;
   let touchStartY = 0;
   stage?.addEventListener("touchstart", (event) => {

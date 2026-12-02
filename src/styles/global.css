@@ -152,8 +152,9 @@ img { max-width: 100%; display: block; }
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate3d(28px, 0, 0) scale(0.99);
-  transition: opacity 0.38s ease, transform 0.48s cubic-bezier(0.2, 0.72, 0.22, 1), visibility 0.38s;
+  --scene-offset: 24px;
+  transform: translate3d(var(--scene-offset), 0, 0) scale(0.995);
+  transition: opacity 0.34s ease-out, transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1), visibility 0.34s;
 }
 .scene.is-active {
   opacity: 1;
@@ -162,12 +163,7 @@ img { max-width: 100%; display: block; }
   transform: translate3d(0, 0, 0) scale(1);
   z-index: 1;
 }
-.scene-inner { width: 100%; min-height: 0; }
-.scene.is-active .scene-inner { animation: scene-arrive 0.58s cubic-bezier(0.2, 0.72, 0.22, 1) both; }
-@keyframes scene-arrive {
-  from { opacity: 0.25; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.scene-inner { width: 100%; min-width: 0; min-height: 0; }
 
 /* ---------- scene headings ---------- */
 .scene-heading {
@@ -373,10 +369,11 @@ img { max-width: 100%; display: block; }
 .repo-link span { color: var(--accent); }
 
 /* ---------- scene 03 · more work ---------- */
-.more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.more-grid { display: grid; width: 100%; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .more-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 230px;
   padding: 20px;
   background: rgba(255, 254, 250, 0.88);
@@ -391,8 +388,9 @@ img { max-width: 100%; display: block; }
 .more-card > p { margin-bottom: 16px; color: #4a5546; font-size: 13.5px; line-height: 1.75; }
 .more-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
 .more-tags span { padding: 3px 7px; border: 1px solid #e1e6dc; color: #4d5a49; font-family: var(--mono); font-size: 10.5px; }
-.more-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
-.more-card-bottom a { color: #3f5a44; font-size: 12.5px; font-weight: 600; }
+.more-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
+.more-card-bottom > span { min-width: 0; overflow-wrap: anywhere; }
+.more-card-bottom a { flex: 0 0 auto; color: #3f5a44; font-size: 12.5px; font-weight: 600; }
 .more-card-bottom a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- scene 04 · experience ---------- */
@@ -539,6 +537,8 @@ img { max-width: 100%; display: block; }
 /* ---------- 高度紧张时压缩 ---------- */
 @media (max-height: 780px) and (min-width: 821px) {
   .scene { padding-block: 16px 14px; }
+  .scene-evidence, .scene-notes { align-items: flex-start; overflow-y: auto; }
+  .scene-evidence .scene-inner, .scene-notes .scene-inner { padding-block: 8px 12px; }
   .scene-heading { margin-bottom: 12px; }
   .scene-heading h2 { font-size: clamp(23px, 2.4vw, 31px); }
   .intro-copy h1 { font-size: clamp(32px, 4.1vw, 52px); margin-block: 14px 11px; }
