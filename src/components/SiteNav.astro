@@ -1,6 +1,7 @@
 ---
 import { profile } from '../data/profile';
 import Mark from './Mark.astro';
+import CopyValue from './CopyValue.astro';
 const links = [{id:'about', en:'THE MIND', zh:'关于我'}, {id:'work', en:'SELECTED WORK', zh:'代表项目'}, {id:'evidence', en:'THE EVIDENCE', zh:'工程证据'}, {id:'experience', en:'THE JOURNEY', zh:'经历与教育'}, {id:'notes', en:'FIELD NOTES', zh:'技术笔记'}];
 ---
 <header class="site-nav" data-nav>
@@ -10,5 +11,5 @@ const links = [{id:'about', en:'THE MIND', zh:'关于我'}, {id:'work', en:'SELE
 </header>
 <nav id="site-menu" class="site-menu" aria-label="主导航" data-menu>
   <div class="menu-main"><p class="label">EXPLORE THE PORTFOLIO</p>{links.map((link, i) => <a href={`#${link.id}`} data-menu-link><span class="menu-index">0{i+1}</span><span>{link.en}</span><small>{link.zh}</small><i aria-hidden="true">↗</i></a>)}</div>
-  <div class="menu-foot"><a href={profile.github} target="_blank" rel="noreferrer">GITHUB ↗</a><a href={profile.resume.primary} download>测试开发简历 ↓</a><a href={profile.resume.secondary} download>大模型应用简历 ↓</a><a href={`mailto:${profile.email}`}>{profile.email}</a></div>
+  <div class="menu-foot"><a href={profile.github} target="_blank" rel="noreferrer">GITHUB ↗</a><a href={profile.resume.primary} download>测试开发简历 ↓</a><a href={profile.resume.secondary} download>大模型应用简历 ↓</a><CopyValue id="menu-email" value={profile.email} label="邮箱" /></div>
 </nav>
