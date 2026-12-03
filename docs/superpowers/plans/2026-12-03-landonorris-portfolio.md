@@ -6,7 +6,7 @@
 
 **Architecture:** Keep Astro's server-rendered static page and data modules. Compose focused visual sections with scoped styles; use a small TypeScript controller for navigation, scroll-linked effects, a two-project gallery and image lightbox. Deliver assets locally, with readable content when motion or JavaScript is unavailable.
 
-**Tech Stack:** Astro 7, TypeScript, CSS, Canvas 2D if useful; no new client framework or backend.
+**Tech Stack:** Astro 7, TypeScript, CSS and inline SVG; no new client framework or backend.
 
 **Spec:** `docs/superpowers/specs/2026-12-03-landonorris-portfolio-design.md`
 
@@ -18,7 +18,7 @@
 - `src/data/profile.ts` and `src/data/projects.ts` remain the factual authorities. Preserve claims and all real links, screenshots and resume files.
 - Do not invent personal photos, interests, race claims, deployment status, metrics or employers.
 - Homepage is a continuous document; remove six-scene paging and global wheel interception.
-- Use a full-scale original hero visual, oversized display typography, contrasting sections, horizontal story, dual feature portals and a two-item project gallery.
+- User correction on 2026-12-03 rejects the helmet/head motif. Use a warm-white, oversized visible `ZHANG YU / 张宇` hero with restrained linework, a system-boundary story diagram, typographic portal brackets and real project screenshots visible by default. Preserve contrasting sections, horizontal story, dual portals and the two-item gallery.
 - Keep keyboard navigation, readable no-JavaScript content, reduced-motion fallback, working deep links and native touch behavior.
 - Check 1440×900, 1280×800, 768×1024 and 390×844. Build success does not equal visual acceptance.
 - Start dev server with `astro dev --background`; use `astro dev status`, `astro dev logs`, `astro dev stop`.
@@ -39,7 +39,7 @@
 - `src/components/Experience.astro`: true work and education history.
 - `src/components/SiteFooter.astro`: notes, toolkit, contact and dramatic closing title.
 - `src/scripts/portfolio.ts`: progressive interaction initialization and cleanup.
-- `public/visuals/`: original procedural sculpture fallback and local vector assets.
+- `public/`: preserve existing real screenshots, font assets and resume PDFs; abstract linework is inline SVG. Remove unused helmet/head scene and fallback assets.
 - `public/fonts/`: licensed display font, if obtained, with local fallback.
 - `README.md`: current content map, commands and verification results.
 - `.local-backups/2026-12-03-branch-cleanup/`: self-ignored backup, inventories, restore verification and recovery instructions.
@@ -64,9 +64,9 @@
 
 - [ ] Consult official Astro components/styling guides before editing; inspect public reference source and any visual evidence.
 - [ ] Build semantic, fully rendered sections; exact anchors are `#intro`, `#about`, `#work`, `#evidence`, `#experience`, `#notes`, `#toolkit`, `#contact`. Preserve useful existing deep links.
-- [ ] Compose the source-verified warm-white `#F8F8F3` hero: 200vh sticky track, full-viewport original interactive synthetic AI head/helmet scene, small top-left two-line wordmark, centered emblem, top-right controls and thin lower-left info plaque. Desktop name/profession remain accessible but visually hidden; mobile shows the centered name. Use original procedural Canvas/WebGL geometry because image generation is unavailable. Keep the large display name for later sections/footer. Match reference fluid desktop rem: clamp(992px,100vw,1920px)/1728*16.
+- [ ] Compose the warm-white `#F8F8F3` hero with a visible oversized `ZHANG YU / 张宇` identity, thin low-contrast orbit linework, real profile role metadata and existing scroll track/navigation. No head/helmet/3D replacement. Keep the reference fluid desktop rem: clamp(992px,100vw,1920px)/1728*16.
 - [ ] Build a large editorial story with staggered visual panels and desktop horizontal progress; on mobile and reduced motion it remains a vertical document.
-- [ ] Build full light BUILD/VERIFY portals with centered paired typography and tall edge visuals, not boxed cards. Build a black near-square cut-corner framed two-project grid (source reference has four columns but only two factual projects exist), hover elliptical reveals, and readable full project explanations/evidence. Retain explicit previous/next controls as focus navigation rather than hiding either project. Include all existing facts and actual linked claims.
+- [ ] Build full light BUILD/VERIFY portals with centered paired typography and tall edge visuals, not boxed cards. Build a black near-square cut-corner framed two-project grid (source reference has four columns but only two factual projects exist), real screenshots always visible with subtle hover/focus scaling, and readable full project explanations/evidence. Retain explicit previous/next controls as focus navigation rather than hiding either project. Include all existing facts and actual linked claims.
 - [ ] Build experience, education, notes, toolkit and contact sections; expose both resume downloads.
 - [ ] Implement menu focus trap/restoration, hash navigation, gallery controls, native swipe/scroll and native dialog screenshot enlargement with Escape/close/backdrop behavior.
 
@@ -87,10 +87,10 @@ document.documentElement.classList.add("is-enhanced");
 ### Task 2: Integrate final assets and verify behavior
 
 **Files:** `public/visuals/*`, affected frontend files, `README.md`.
-**Consumes:** complete page, original procedural sculpture, static fallback and interaction hooks from Task 1; local open-source font supplied by controller.
+**Consumes:** complete page, visible identity typography, inline linework and interaction hooks from Task 1; local open-source font supplied by controller.
 **Produces:** local assets, complete documentation, verified behavior and accurate known limitations.
 
-- [ ] Verify the original procedural 3D hero scene and its static no-JavaScript fallback. Image generation returned a permission error, so no generated raster asset is required or claimed. Confirm no false personal claims or copied portrait/brand assets.
+- [ ] Verify the visible name/role hero, system-boundary diagram, real default-visible screenshots and no-JavaScript/reduced-motion presentation. Confirm all rejected head/helmet assets, canvas setup and dead selectors are removed. Confirm no false personal claims or copied portrait/brand assets.
 - [ ] Check all built internal anchors, both PDFs, project screenshots and data hrefs. Use actual built output, not source-string mirror tests:
 
 ```js
