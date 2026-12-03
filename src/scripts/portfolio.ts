@@ -1,23 +1,51 @@
-import { initHeroScene } from './hero-scene';
-
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const desktop=window.matchMedia('(min-width: 992px)');
 const menu=document.querySelector<HTMLElement>('[data-menu]');
 const toggle=document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 const nav=document.querySelector<HTMLElement>('[data-nav]');
-const main=document.getElementById('main');
-const footer=document.getElementById('contact');
-let previousMenuFocus:HTMLElement|null=null;
 const focusable='a[href],button:not([disabled]),[tabindex]';
+const backgroundInertStates=new Map<HTMLElement,boolean>();
+function isolateMenuBackground(element:HTMLElement) {
+  if(element===menu||element===toggle)return;
+  const containsMenu=!!menu&&element.contains(menu);
+  const containsToggle=!!toggle&&element.contains(toggle);
+  if(containsMenu||containsToggle){
+    // Keep the menu and its trigger usable, isolating every sibling branch.
+    if(element.inert){backgroundInertStates.set(element,true);element.inert=false;}
+    Array.from(element.children).forEach(child=>{if(child instanceof HTMLElement)isolateMenuBackground(child);});
+  }else{
+    backgroundInertStates.set(element,element.inert);
+    element.inert=true;
+  }
+}
 function closeMenu(restore=true) {
-  if(!menu||!toggle)return;menu.classList.remove('is-open');menu.inert=true;menu.setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','打开导航菜单');document.body.classList.remove('menu-open');nav?.querySelectorAll<HTMLAnchorElement>('a').forEach(link=>link.inert=false);if(main)main.inert=false;if(footer)footer.inert=false;if(restore)(previousMenuFocus||toggle).focus();
+  if(!menu||!toggle)return;menu.classList.remove('is-open');menu.inert=true;menu.setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','打开导航菜单');document.body.classList.remove('menu-open');
+  backgroundInertStates.forEach((wasInert,element)=>{element.inert=wasInert;});backgroundInertStates.clear();
+  if(restore)toggle.focus({preventScroll:true});
 }
 function openMenu() {
-  if(!menu||!toggle)return;previousMenuFocus=document.activeElement instanceof HTMLElement?document.activeElement:toggle;menu.inert=false;menu.setAttribute('aria-hidden','false');menu.classList.add('is-open');toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','关闭导航菜单');document.body.classList.add('menu-open');nav?.querySelectorAll<HTMLAnchorElement>('a').forEach(link=>link.inert=true);if(main)main.inert=true;if(footer)footer.inert=true;menu.querySelector<HTMLElement>(focusable)?.focus();
+  if(!menu||!toggle||toggle.getAttribute('aria-expanded')==='true')return;
+  isolateMenuBackground(document.body);menu.inert=false;menu.setAttribute('aria-hidden','false');menu.classList.add('is-open');toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','关闭导航菜单');document.body.classList.add('menu-open');menu.querySelector<HTMLElement>(focusable)?.focus();
 }
 if(menu&&toggle){
   menu.inert=true;menu.setAttribute('aria-hidden','true');toggle.addEventListener('click',()=>toggle.getAttribute('aria-expanded')==='true'?closeMenu():openMenu());
-  menu.querySelectorAll<HTMLAnchorElement>('a').forEach(link=>link.addEventListener('click',()=>{closeMenu(false);if(link.hash){const target=document.getElementById(link.hash.slice(1));if(target){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}}}));
+  menu.querySelectorAll<HTMLAnchorElement>('a').forEach(link=>link.addEventListener('click',event=>{
+    if(event.defaultPrevented)return;
+    const destination=new URL(link.href,window.location.href);
+    const current=new URL(window.location.href);
+    const sameDocument=destination.origin===current.origin&&destination.pathname===current.pathname&&destination.search===current.search;
+    const plainActivation=event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&(!link.target||link.target==='_self')&&!link.hasAttribute('download');
+    let target:HTMLElement|null=null;
+    if(sameDocument&&destination.hash&&plainActivation){
+      try{target=document.getElementById(decodeURIComponent(destination.hash.slice(1)));}catch{target=null;}
+    }
+    // Keep native navigation/download behavior; only same-page anchors replace focus.
+    closeMenu(!target);
+    if(target){
+      if(!target.hasAttribute('tabindex')){target.setAttribute('tabindex','-1');target.addEventListener('blur',()=>{if(target?.getAttribute('tabindex')==='-1')target.removeAttribute('tabindex');},{once:true});}
+      target.focus({preventScroll:true});
+    }
+  }));
   document.addEventListener('keydown',event=>{
     if(toggle.getAttribute('aria-expanded')!=='true')return;
     if(event.key==='Escape'){event.preventDefault();closeMenu();return;}
@@ -70,7 +98,5 @@ rail?.addEventListener('focusin',event=>{
   window.scrollTo({top,behavior:reducedMotion.matches?'instant':'smooth'});
 });
 window.addEventListener('scroll',requestScroll,{passive:true});window.addEventListener('resize',requestScroll,{passive:true});reducedMotion.addEventListener('change',requestScroll);desktop.addEventListener('change',requestScroll);
-window.addEventListener('popstate',()=>{if(toggle?.getAttribute('aria-expanded')==='true')closeMenu(false);requestScroll();});
+window.addEventListener('popstate',()=>{if(toggle?.getAttribute('aria-expanded')==='true')closeMenu();requestScroll();});
 document.documentElement.classList.add('is-enhanced');requestScroll();
-const canvas=document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
-if(canvas){try{initHeroScene(canvas,reducedMotion);}catch{canvas.remove();}}
