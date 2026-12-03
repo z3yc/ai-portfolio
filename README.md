@@ -1,91 +1,70 @@
-# AI 质量工程作品集
+# 张宇 · AI 工程作品集
 
-基于 **Astro + TypeScript** 的单页作品集，面向 AI 测试开发与大模型应用开发岗位。页面为静态生成，不需要数据库、模型 API 或运行时服务，适合 2 核 / 2 GB 内存、3 Mbps 带宽的 Linux 服务器。
+基于 Astro + TypeScript 的静态个人网站。以 Lando Norris 官网的沉浸式构图、浅色三维开场、橄榄绿叙事、双入口和黑色作品展廊为视觉参考，使用张宇现有的项目、工作经历和联系方式。
 
-## 页面结构与交互
+首屏为原创合成智能雕塑，采用本地 SVG 静态画面与交互式 Canvas 曲面绘制。英文采用本地托管的 Mona Sans 可变字体，许可见 public/fonts/OFL.txt。
 
-整页固定在一个视口内，按"场景"切换，保留线上版本的整体过渡动画：滚轮、方向键、PageUp/PageDown、Home/End、触屏左右滑动、顶部导航与底部圆点都可以切换场景，切换时场景做位移淡入（`.48s` 位移 + `.38s` 淡入），进入后内容播放 `scene-arrive` 动效。
+## 页面与内容
 
-六个场景可用锚点直达（`#intro`、`#work`、`#evidence`、`#notes`、`#experience`、`#toolkit`），地址栏 hash 与场景保持同步，浏览器前进/后退可用：
+首页为连续长页。桌面保留局部固定和横向叙事，手机采用自然纵向阅读；没有全局滚轮翻页。
 
 | 锚点 | 内容 |
 | --- | --- |
-| `#intro` | 个人定位、邮箱与简历下载、3 个 GitHub 可核验指标 |
-| `#work` | DKD、Copilot-Lite 两个主项目：截图 + 架构 / 取舍 / 踩坑修复 |
-| `#evidence` | 工程证据墙：质量门禁、RAG 检索评测、Agent 安全边界、部署与 CI |
-| `#notes` | 三篇从真实项目拆出的短笔记，分别链接到仓库说明或脚本 |
-| `#experience` | 工作经历与教育背景 |
-| `#toolkit` | 大模型应用 / AI 测试开发双轨能力地图与联系方式 |
+| #intro | 原创交互雕塑、个人标识、下滑入口 |
+| #about | 职业定位与项目叙事 |
+| #work | DKD 与 Copilot-Lite 双作品展廊 |
+| #evidence | 质量门禁、RAG 评测、Agent 边界、部署与回滚 |
+| #experience | 真实工作经历与教育 |
+| #notes | 三篇项目技术笔记及原始仓库入口 |
+| #toolkit | 应用开发与测试验证能力地图 |
+| #contact | 邮箱、GitHub 和两份简历 |
 
-首屏和末屏都直接展示 **邮箱地址** 与 **简历 PDF 下载**，不会尝试启动本机邮件客户端；首屏的三项信息分别链接到 Copilot-Lite 覆盖率配置、Agent 编排说明与 DKD 写入边界。
+固定导航提供菜单；作品截图可在原生对话框中放大。交互按渐进增强实现，正文和项目链接不依赖 JavaScript。系统开启“减少动态效果”时取消循环动画、视差和横向固定。
 
-窄屏（≤ 820px）会自动退回普通文档流：场景全部展开、可正常滚动阅读，避免一屏塞不下的内容被裁切；系统开启"减少动态效果"时所有动画降级为无动画。导航与锚点支持键盘，跳过链接可直接跳到代表项目。
+事实来源保持在 src/data/profile.ts 和 src/data/projects.ts。其中80%是覆盖率门槛、2是编排路径数量、1是 DKD 业务写入者数量；这些数字不代表模型准确率或商业指标。
 
 ## 本地运行
 
-需要 Node.js `>=22.23.4`。
+需要 Node.js >=22.23.4。本机原系统 Node 为22.22.2，低于 Astro 要求；请使用较新版本。
 
-```bash
-npm install
-npm run dev
-```
+    npm install
+    npm run dev -- --background
 
-打开终端显示的本地地址（默认 `http://localhost:4321`）。生产构建与本地预览：
+按照根目录 AGENTS.md 使用 Astro 后台模式管理服务：
 
-```bash
-npm run build
-npm run preview
-```
+    npm run astro -- dev status
+    npm run astro -- dev logs
+    npm run astro -- dev stop
 
-构建产物位于 `dist/`，可直接由 Nginx、Caddy 或任何静态文件服务器托管。
+打开启动命令返回的本地地址，通常为 http://localhost:4321/。
 
-> 当前机器若仍是 Node `22.22.x`，Astro 7 会直接拒绝启动；升级到 `22.23.4` 及以上即可。
+    npm run build
+    npm run preview
 
-## 编辑内容与素材
+构建产物位于 dist/，可由静态文件服务器托管。网站不需要数据库、模型 API 或常驻应用后端。
 
-- `src/data/profile.ts`：姓名、联系方式、简历文件路径、可核验指标、工作经历、教育背景、技术栈分组（每项带 `for` 字段标注所属项目）。
-- `src/data/projects.ts`：两个主项目（问题 / 架构 / 取舍 / 踩坑或风险约束 / 交付 / 截图 / 仓库链接）、工程证据卡片与三篇短笔记。
-- `src/pages/index.astro`：页面结构与锚点导航、滚动高亮脚本。
-- `src/styles/global.css`：完整响应式样式。
+## 文件组织
 
-素材目录：
+- src/pages/index.astro：页面组合。
+- src/components/：导航、首屏、叙事、作品、经历和页脚。
+- src/scripts/：画布与页面交互。
+- src/styles/global.css：设计令牌、排版、适配和减少动态效果。
+- public/visuals/：原创矢量素材。
+- public/shots/：两张真实项目截图。
+- public/resume/：AI 测试开发与大模型应用开发两份 PDF。
+- public/fonts/：本地开源字体和许可。
+- docs/superpowers/：设计稿与实施计划。
 
-- `public/resume/`：简历 PDF（`resume-ai-testing.pdf` 为主按钮，`resume-llm-app.pdf` 为大模型应用方向）。
-- `public/shots/`：DKD 与 Copilot-Lite 各一张真实项目截图；点击截图可放大查看，页面不嵌入不稳定的在线演示。
+## 验证边界
 
-页面不请求在线模型、不上传内容，并支持系统的减少动态效果设置。
+源码和公开参考样式的结构比对可确认章节组织、颜色与布局意图；构建检查和静态链接检查不能证明视觉效果完全一致。
 
-## 部署到轻量 Linux 服务器
+2026-12-03 已通过生产构建、构建产物的8个章节锚点与42个链接检查、原始项目/经历内容核对、本地素材存在性检查。后台开发服务的首页、原创SVG、字体、两张项目截图及两份PDF均返回 HTTP200。静态SVG素材已单独转换并检查画面。
 
-推荐使用静态托管，避免在 2 GB 内存机器上常驻 Node 服务。先构建，再将 `dist/` 内容同步到服务器：
+本次浏览器最初受到自动审批限制；用户授权后重试，Chrome 与内置预览均明确返回当前会话无法访问本地浏览器。因此尚未完成参考站与本地页面在1440×900、1280×800、768×1024、390×844 下的渲染对照，也未以真实浏览器确认键盘、触屏和动态效果。高保真视觉验收保持待完成状态。
 
-```bash
-npm run build
-rsync -avz --delete dist/ <user>@<server>:/var/www/ai-portfolio/
-```
+## 本地分支备份
 
-Nginx 站点配置示例（将 `example.com` 替换成自己的域名）：
+保留 main 和 codex/landonorris-portfolio。旧分支清理前的可恢复备份位于本地忽略目录 .local-backups/2026-12-03-branch-cleanup/，包含 Git bundle、二进制补丁、原文件、索引状态、校验值及试恢复记录。详见该目录的 RECOVERY.md。
 
-```nginx
-server {
-    listen 80;
-    server_name example.com www.example.com;
-    root /var/www/ai-portfolio;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ =404;
-    }
-
-    location ~* \.(css|js|svg|ico|woff2|png|pdf)$ {
-        expires 7d;
-        add_header Cache-Control "public, max-age=604800, immutable";
-    }
-}
-```
-
-域名、HTTPS 证书和服务器凭据尚未提供，因此本仓库只包含可运行站点与通用部署步骤，没有连接或改动真实服务器。
-
-## 版本管理
-
-提交遵循常规 Git 提交；`v0.1.0` 为初始单屏版本，转化/证据改造与动画对齐在 `fix/portfolio-p0-p2` 分支上提交。
+旧工作区有五处未提交修改，保留原目录和共享依赖链接。任何远端分支、线上服务器或部署均未在本次工作中修改。
