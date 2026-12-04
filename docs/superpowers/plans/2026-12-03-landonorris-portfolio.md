@@ -54,12 +54,18 @@
 <SiteLayout>
   <SiteNav />
   <main id="main">
-    <Hero /><Story /><FeaturePortals /><ProjectGallery />
-    <ProjectDetails /><Experience />
+    <Hero />
+    <Story />
+    <FeaturePortals />
+    <ProjectGallery />
+    <ProjectDetails />
+    <Experience />
   </main>
   <SiteFooter />
 </SiteLayout>
-<script>import "../scripts/portfolio";</script>
+<script>
+  import '../scripts/portfolio';
+</script>
 ```
 
 - [ ] Consult official Astro components/styling guides before editing; inspect public reference source and any visual evidence.
@@ -74,7 +80,7 @@ Interaction contract:
 
 ```ts
 // Progressive enhancement: add this only after listeners are installed.
-document.documentElement.classList.add("is-enhanced");
+document.documentElement.classList.add('is-enhanced');
 // Menu button controls #site-menu with aria-expanded and aria-controls.
 // Gallery buttons use data-gallery-prev / data-gallery-next.
 // Current item is reflected in data-gallery-current and aria-live status.
@@ -94,8 +100,8 @@ document.documentElement.classList.add("is-enhanced");
 - [ ] Check all built internal anchors, both PDFs, project screenshots and data hrefs. Use actual built output, not source-string mirror tests:
 
 ```js
-const html = await fs.readFile("dist/index.html", "utf8");
-const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+const html = await fs.readFile('dist/index.html', 'utf8');
+const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
 for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
   if (!ids.has(target)) throw new Error(`Missing anchor: ${target}`);
 }

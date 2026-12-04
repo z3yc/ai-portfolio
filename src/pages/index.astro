@@ -9,9 +9,19 @@ import ProjectDetails from '../components/ProjectDetails.astro';
 import Experience from '../components/Experience.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 ---
+
 <SiteLayout>
   <SiteNav />
-  <main id="main"><Hero /><Story /><FeaturePortals /><ProjectGallery /><ProjectDetails /><Experience /></main>
+  <main id="main">
+    <Hero />
+    <Story />
+    <FeaturePortals />
+    <ProjectGallery />
+    <ProjectDetails />
+    <Experience />
+  </main>
   <SiteFooter />
 </SiteLayout>
-<script>import '../scripts/portfolio';</script>
+<script>
+  import '../scripts/portfolio';
+</script>

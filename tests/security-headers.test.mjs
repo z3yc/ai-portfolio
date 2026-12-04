@@ -1,18 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
-import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-import {buildSecurityHeaders, writeSecurityHeaders} from '../scripts/security-headers.mjs';
+import { createHash } from 'node:crypto';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildSecurityHeaders, writeSecurityHeaders } from '../scripts/security-headers.mjs';
 
-const hash = text => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
-const directive = (headers, name) => headers.match(new RegExp(`(?:^|; |Content-Security-Policy: )${name} ([^;\\n]+)`))?.[1];
+const hash = (text) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
+const directive = (headers, name) =>
+  headers.match(new RegExp(`(?:^|; |Content-Security-Policy: )${name} ([^;\\n]+)`))?.[1];
 
 test('authorizes the exact emitted inline bytes, including Unicode and surrounding whitespace', () => {
   const script = '\n  window.message = "邮箱已复制";\n';
   const style = '\n:root { --label: "张宇"; }\n';
-  const headers = buildSecurityHeaders([{path: 'index.html', html: `<style>${style}</style><script type="module">${script}</script>`}]);
+  const headers = buildSecurityHeaders([
+    { path: 'index.html', html: `<style>${style}</style><script type="module">${script}</script>` },
+  ]);
   assert.ok(directive(headers, 'script-src').includes(hash(script)));
   assert.ok(directive(headers, 'style-src').includes(hash(style)));
   assert.ok(!headers.includes(hash(script.trim())));
@@ -25,8 +28,11 @@ test('collects nested-page inline resources and deduplicates shared resources wi
   const shared = 'window.markup = "<button style=red onclick=ignored()>";';
   const second = 'window.other = true;';
   const headers = buildSecurityHeaders([
-    {path: 'index.html', html: `<script>${shared}</script><!-- <img onload="ignored()"> -->`},
-    {path: 'notes/index.html', html: `<script>${shared}</script><script>${second}</script><script src="/_astro/app.js"></script>`},
+    { path: 'index.html', html: `<script>${shared}</script><!-- <img onload="ignored()"> -->` },
+    {
+      path: 'notes/index.html',
+      html: `<script>${shared}</script><script>${second}</script><script src="/_astro/app.js"></script>`,
+    },
   ]);
   assert.equal(headers.split(hash(shared)).length - 1, 1);
   assert.equal(headers.split(hash(second)).length - 1, 1);
@@ -44,13 +50,19 @@ test('fails closed for inline handlers, style attributes, and executable URL att
     '<a href="java&Tab;script:alert(1)">bad</a>',
     '<iframe srcdoc="<script>alert(1)</script>"></iframe>',
   ]) {
-    assert.throws(() => buildSecurityHeaders([{path: 'unsafe.html', html}]), /unsafe\.html.*(?:attribute|URL|srcdoc)/i);
+    assert.throws(
+      () => buildSecurityHeaders([{ path: 'unsafe.html', html }]),
+      /unsafe\.html.*(?:attribute|URL|srcdoc)/i,
+    );
   }
 });
 
 test('refuses policies too long for a Cloudflare header line', () => {
-  const html = Array.from({length: 40}, (_, index) => '<script>window.value=' + index + ';</script>').join('');
-  assert.throws(() => buildSecurityHeaders([{path: 'large.html', html}]), /2000-byte/);
+  const html = Array.from(
+    { length: 40 },
+    (_, index) => '<script>window.value=' + index + ';</script>',
+  ).join('');
+  assert.throws(() => buildSecurityHeaders([{ path: 'large.html', html }]), /2000-byte/);
 });
 
 test('writes a deployable wildcard policy for all pages and assets, preserving clipboard writes only for this site', async () => {
@@ -70,7 +82,15 @@ test('writes a deployable wildcard policy for all pages and assets, preserving c
     assert.match(headers, /X-Content-Type-Options: nosniff\n/);
     assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin\n/);
     assert.match(headers, /clipboard-read=\(\), clipboard-write=\(self\)/);
-    for (const name of ['default-src', 'frame-ancestors', 'object-src', 'base-uri', 'form-action', 'frame-src', 'worker-src']) {
+    for (const name of [
+      'default-src',
+      'frame-ancestors',
+      'object-src',
+      'base-uri',
+      'form-action',
+      'frame-src',
+      'worker-src',
+    ]) {
       assert.equal(directive(headers, name), "'none'");
     }
     assert.match(directive(headers, 'script-src'), /https:\/\/static\.cloudflareinsights\.com/);
@@ -79,7 +99,7 @@ test('writes a deployable wildcard policy for all pages and assets, preserving c
     assert.ok(headers.includes(hash('body{color:black}')));
     assert.ok(Buffer.byteLength(headers.split('\n')[1]) < 2000, 'Cloudflare header line limit');
   } finally {
-    await rm(directory, {recursive: true, force: true});
+    await rm(directory, { recursive: true, force: true });
   }
 });
 
@@ -92,6 +112,6 @@ test('rejects an empty build and removes stale headers before refusing an unsafe
     await assert.rejects(writeSecurityHeaders(directory), /index\.html/);
     await assert.rejects(readFile(join(directory, '_headers')), /ENOENT/);
   } finally {
-    await rm(directory, {recursive: true, force: true});
+    await rm(directory, { recursive: true, force: true });
   }
 });

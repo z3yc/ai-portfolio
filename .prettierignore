@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.git/
+.local-backups/
+.superpowers/
+.codegraph/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+**/*.generated.*

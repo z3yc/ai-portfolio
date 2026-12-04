@@ -2,6 +2,145 @@
 import { projects, evidenceCards } from '../data/projects';
 import { profile } from '../data/profile';
 ---
-<section class="project-details" aria-label="项目详解" data-theme="light">{projects.map((project,i)=><article class:list={['project-detail',i===1 && 'project-detail-alt']} id={i===0 ? 'project-dkd' : 'project-copilot'}><div class="detail-heading section-pad"><span class="label">PROJECT / {project.number}</span><h2>{i===0 ? 'DKD' : 'COPILOT—LITE'}<span>{project.title}</span></h2><a class="round-link" href={project.href} target="_blank" rel="noreferrer" aria-label={`查看 ${project.title} 源码`}><span>VIEW<br />SOURCE</span><i aria-hidden="true">↗</i></a></div><figure class="project-evidence-image"><a href={project.shots[0].src} class="screenshot-link" data-lightbox-src={project.shots[0].src} data-lightbox-alt={project.shots[0].alt} aria-label={`放大${project.title}截图`}><img src={project.shots[0].src} alt={project.shots[0].alt} width={project.shots[0].width} height={project.shots[0].height} loading="lazy" /><span class="screenshot-enlarge"><span aria-hidden="true">↗</span> 放大界面</span></a><figcaption class="label">{project.shotCaption}<span>{project.category}</span></figcaption></figure><div class="project-breakdown section-pad"><div class="project-problem"><span class="label">THE CHALLENGE</span><h3>{project.problem}</h3><div class="project-tags">{project.tags.map(tag=><span>{tag}</span>)}</div></div><div class="project-explanation"><div class="architecture-path" aria-label="架构路径">{project.architecture.map((part,j)=><span>{part}{j<project.architecture.length-1&&<i aria-hidden="true">↘</i>}</span>)}</div><dl><div><dt>关键取舍</dt><dd>{project.tradeoff}</dd></div><div><dt>{project.repairLabel}</dt><dd>{project.repair}</dd></div><div><dt>结果与依据</dt><dd>{project.result}</dd></div></dl><a class="text-link" href={project.href} target="_blank" rel="noreferrer">到 GitHub 查看完整项目 <span>↗</span></a></div></div></article>)}</section>
-<section class="evidence-section section-pad" id="evidence" aria-labelledby="evidence-title" data-theme="dark"><div class="section-kicker"><span class="label">03 / PROOF, NOT PROMISES</span><span class="label">每个入口，指向真实依据</span></div><h2 id="evidence-title" class="display-title">TRUST IS<br /><i>ENGINEERED.</i></h2><div class="evidence-highlights">{profile.highlights.map(item=><a href={item.href} target="_blank" rel="noreferrer"><strong>{item.value}</strong><span>{item.label}</span><small>{item.verify} ↗</small></a>)}</div><div class="evidence-list">{evidenceCards.map(card=><a class="evidence-row" href={card.href} target="_blank" rel="noreferrer"><span class="label">{card.number}<small>{card.category}</small></span><h3>{card.title}</h3><div><p>{card.summary}</p><span class="evidence-note label">{card.note}</span></div><span class="evidence-arrow" aria-hidden="true">↗</span></a>)}</div></section>
-<dialog class="image-dialog" data-lightbox aria-labelledby="lightbox-caption"><button class="lightbox-close" type="button" data-lightbox-close aria-label="关闭截图">CLOSE <span aria-hidden="true">×</span></button><figure><img data-lightbox-image alt="" /><figcaption id="lightbox-caption" data-lightbox-caption></figcaption></figure></dialog>
+
+<section class="project-details" aria-label="项目详解" data-theme="light">
+  {projects.map((project, i) => (
+    <article class:list={['project-detail', i % 2 === 1 && 'project-detail-alt']} id={project.id}>
+      <div class="detail-heading section-pad">
+        <span class="label">PROJECT / {project.number}</span>
+        <h2>
+          {project.detailDisplayName}
+          <span>{project.title}</span>
+        </h2>
+        <a
+          class="round-link"
+          href={project.href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`查看 ${project.title} 源码`}
+        >
+          <span>
+            VIEW
+            <br />
+            SOURCE
+          </span>
+          <i aria-hidden="true">↗</i>
+        </a>
+      </div>
+      <figure class="project-evidence-image">
+        <a
+          href={project.shots[0].src}
+          class="screenshot-link"
+          data-lightbox-src={project.shots[0].src}
+          data-lightbox-alt={project.shots[0].alt}
+          aria-label={`放大${project.title}截图`}
+        >
+          <img
+            src={project.shots[0].src}
+            alt={project.shots[0].alt}
+            width={project.shots[0].width}
+            height={project.shots[0].height}
+            loading="lazy"
+          />
+          <span class="screenshot-enlarge">
+            <span aria-hidden="true">↗</span> 放大界面
+          </span>
+        </a>
+        <figcaption class="label">
+          {project.shotCaption}
+          <span>{project.category}</span>
+        </figcaption>
+      </figure>
+      <div class="project-breakdown section-pad">
+        <div class="project-problem">
+          <span class="label">THE CHALLENGE</span>
+          <h3>{project.problem}</h3>
+          <div class="project-tags">
+            {project.tags.map((tag) => (
+              <span>{tag}</span>
+            ))}
+          </div>
+        </div>
+        <div class="project-explanation">
+          <div class="architecture-path" aria-label="架构路径">
+            {project.architecture.map((part, j) => (
+              <span>
+                {part}
+                {j < project.architecture.length - 1 && <i aria-hidden="true">↘</i>}
+              </span>
+            ))}
+          </div>
+          <dl>
+            <div>
+              <dt>关键取舍</dt>
+              <dd>{project.tradeoff}</dd>
+            </div>
+            <div>
+              <dt>{project.repairLabel}</dt>
+              <dd>{project.repair}</dd>
+            </div>
+            <div>
+              <dt>结果与依据</dt>
+              <dd>{project.result}</dd>
+            </div>
+          </dl>
+          <a class="text-link" href={project.href} target="_blank" rel="noreferrer">
+            到 GitHub 查看完整项目 <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  ))}
+</section>
+<section
+  class="evidence-section section-pad"
+  id="evidence"
+  aria-labelledby="evidence-title"
+  data-theme="dark"
+>
+  <div class="section-kicker">
+    <span class="label">03 / PROOF, NOT PROMISES</span>
+    <span class="label">每个入口，指向真实依据</span>
+  </div>
+  <h2 id="evidence-title" class="display-title">
+    TRUST IS
+    <br />
+    <i>ENGINEERED.</i>
+  </h2>
+  <div class="evidence-highlights">
+    {profile.highlights.map((item) => (
+      <a href={item.href} target="_blank" rel="noreferrer">
+        <strong>{item.value}</strong>
+        <span>{item.label}</span>
+        <small>{item.verify} ↗</small>
+      </a>
+    ))}
+  </div>
+  <div class="evidence-list">
+    {evidenceCards.map((card) => (
+      <a class="evidence-row" href={card.href} target="_blank" rel="noreferrer">
+        <span class="label">
+          {card.number}
+          <small>{card.category}</small>
+        </span>
+        <h3>{card.title}</h3>
+        <div>
+          <p>{card.summary}</p>
+          <span class="evidence-note label">{card.note}</span>
+        </div>
+        <span class="evidence-arrow" aria-hidden="true">
+          ↗
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
+<dialog class="image-dialog" data-lightbox aria-labelledby="lightbox-caption">
+  <button class="lightbox-close" type="button" data-lightbox-close aria-label="关闭截图">
+    CLOSE <span aria-hidden="true">×</span>
+  </button>
+  <figure>
+    <img data-lightbox-image alt="" />
+    <figcaption id="lightbox-caption" data-lightbox-caption></figcaption>
+  </figure>
+</dialog>

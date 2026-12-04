@@ -1,25 +1,38 @@
-import {createHash} from 'node:crypto';
-import {readdir, readFile, rm, writeFile} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import { createHash } from 'node:crypto';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const digest = text => "'sha256-" + createHash('sha256').update(text, 'utf8').digest('base64') + "'";
-const urlAttributes = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 'poster', 'data', 'background']);
+const digest = (text) =>
+  "'sha256-" + createHash('sha256').update(text, 'utf8').digest('base64') + "'";
+const urlAttributes = new Set([
+  'href',
+  'src',
+  'action',
+  'formaction',
+  'xlink:href',
+  'poster',
+  'data',
+  'background',
+]);
 
 function decodeURL(value) {
-  return value.replace(/&#(x[0-9a-f]+|[0-9]+);?|&(colon|tab|newline);/gi, (entity, number, named) => {
-    if (number) {
-      const point = number[0].toLowerCase() === 'x' ? parseInt(number.slice(1), 16) : parseInt(number, 10);
-      return point <= 0x10ffff && point > 0 ? String.fromCodePoint(point) : '\uFFFD';
-    }
-    return {colon: ':', tab: '\t', newline: '\n'}[named.toLowerCase()];
-  }).replace(/[\u0000-\u0020\u007f]/g, '');
+  return value
+    .replace(/&#(x[0-9a-f]+|[0-9]+);?|&(colon|tab|newline);/gi, (_entity, number, named) => {
+      if (number) {
+        const point =
+          number[0].toLowerCase() === 'x' ? parseInt(number.slice(1), 16) : parseInt(number, 10);
+        return point <= 0x10ffff && point > 0 ? String.fromCodePoint(point) : '\uFFFD';
+      }
+      return { colon: ':', tab: '\t', newline: '\n' }[named.toLowerCase()];
+    })
+    .replace(/[\u0000-\u0020\u007f]/g, '');
 }
 
 // Scan generated HTML, respecting comments, quoted attributes and raw-text elements.
 // This is a build guard; it deliberately refuses dangerous attributes instead of
 // broadening CSP when a component starts emitting inline executable markup.
-function collectResources({path, html}, scripts, styles) {
+function collectResources({ path, html }, scripts, styles) {
   let offset = 0;
   while (offset < html.length) {
     const start = html.indexOf('<', offset);
@@ -31,7 +44,10 @@ function collectResources({path, html}, scripts, styles) {
       continue;
     }
     const opening = /^<([a-z][a-z0-9:-]*)(?=[\s/>])/i.exec(html.slice(start));
-    if (!opening) { offset = start + 1; continue; }
+    if (!opening) {
+      offset = start + 1;
+      continue;
+    }
     const tag = opening[1].toLowerCase();
     let cursor = start + opening[0].length;
     const attributes = new Map();
@@ -93,10 +109,17 @@ export function buildSecurityHeaders(pages) {
     ["script-src 'self' https://static.cloudflareinsights.com", ...[...scripts].sort()].join(' '),
     "script-src-attr 'none'",
     ["style-src 'self'", ...[...styles].sort()].join(' '),
-    "style-src-attr 'none'", "img-src 'self'", "font-src 'self'",
-    "connect-src 'self' https://cloudflareinsights.com", "object-src 'none'",
-    "base-uri 'none'", "form-action 'none'", "frame-src 'none'",
-    "frame-ancestors 'none'", "worker-src 'none'", 'upgrade-insecure-requests',
+    "style-src-attr 'none'",
+    "img-src 'self'",
+    "font-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "worker-src 'none'",
+    'upgrade-insecure-requests',
   ].join('; ');
   const lines = [
     '/*',
@@ -107,31 +130,32 @@ export function buildSecurityHeaders(pages) {
     '  Referrer-Policy: strict-origin-when-cross-origin',
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=(), clipboard-read=(), clipboard-write=(self)',
   ];
-  if (lines.some(line => Buffer.byteLength(line, 'utf8') >= 2000)) {
+  if (lines.some((line) => Buffer.byteLength(line, 'utf8') >= 2000)) {
     throw new Error('Security header exceeds Cloudflare 2000-byte line limit');
   }
   return lines.join('\n') + '\n';
 }
 
 export async function writeSecurityHeaders(directory) {
-  await rm(join(directory, '_headers'), {force: true});
+  await rm(join(directory, '_headers'), { force: true });
   const pages = [];
   async function visit(folder) {
-    const entries = await readdir(folder, {withFileTypes: true});
+    const entries = await readdir(folder, { withFileTypes: true });
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
       const path = join(folder, entry.name);
       if (entry.isDirectory()) await visit(path);
-      else if (entry.isFile() && entry.name.endsWith('.html')) pages.push({path, html: await readFile(path, 'utf8')});
+      else if (entry.isFile() && entry.name.endsWith('.html'))
+        pages.push({ path, html: await readFile(path, 'utf8') });
     }
   }
   await visit(directory);
   await writeFile(join(directory, '_headers'), buildSecurityHeaders(pages), 'utf8');
-  return {htmlPages: pages.length};
+  return { htmlPages: pages.length };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    const {htmlPages} = await writeSecurityHeaders(resolve('dist'));
+    const { htmlPages } = await writeSecurityHeaders(resolve('dist'));
     console.log('Generated security headers for ' + htmlPages + ' HTML page(s).');
   } catch (error) {
     console.error(error.message);

@@ -1,7 +1,7 @@
 const installed = new WeakSet<HTMLElement>();
 
 export function installCopyFields() {
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-value]').forEach(field => {
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-value]').forEach((field) => {
     if (installed.has(field)) return;
     const hint = field.querySelector<HTMLElement>('[data-copy-hint]');
     if (!hint) return;
@@ -29,11 +29,11 @@ export function installCopyFields() {
       }
     };
 
-    field.addEventListener('dblclick', event => {
+    field.addEventListener('dblclick', (event) => {
       if (event.button === 0) return copy();
     });
     // Native keyboard activation emits one click with detail 0.
-    field.addEventListener('click', event => {
+    field.addEventListener('click', (event) => {
       if (event.detail === 0) return copy();
     });
   });

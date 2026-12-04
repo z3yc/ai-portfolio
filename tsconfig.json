@@ -1,5 +1,14 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".codegraph",
+    ".local-backups",
+    ".superpowers",
+    "playwright-report",
+    "test-results",
+    "coverage"
+  ]
 }

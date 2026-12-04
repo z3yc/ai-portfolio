@@ -23,6 +23,11 @@ pnpm-debug.log*
 .local-backups/
 .superpowers/
 
+# local code index and browser test output
+.codegraph/
+playwright-report/
+test-results/
+
 # macOS-specific files
 .DS_Store
 
