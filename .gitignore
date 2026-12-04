@@ -16,6 +16,12 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.env.*
+!.env.example
+
+# private recovery copies and local verification evidence
+.local-backups/
+.superpowers/
 
 # macOS-specific files
 .DS_Store
